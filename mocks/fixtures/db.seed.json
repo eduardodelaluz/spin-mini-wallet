@@ -1,0 +1,96 @@
+{
+  "users": [
+    {
+      "id": "user-001",
+      "name": "Eduardo de la Luz",
+      "email": "eduardo@example.com",
+      "phone": "0000000001"
+    },
+    {
+      "id": "user-002",
+      "name": "Araceli Chávez",
+      "email": "araceli@example.com",
+      "phone": "0000000002"
+    }
+  ],
+  "wallets": [
+    {
+      "id": "wallet-001",
+      "userId": "user-001",
+      "balanceInCents": 500000,
+      "currency": "MXN",
+      "version": 1,
+      "transactions": [
+        {
+          "id": "transaction-001",
+          "walletId": "wallet-001",
+          "recipientId": "contact-001",
+          "recipientName": "Ana Martínez",
+          "amountInCents": 25000,
+          "currency": "MXN",
+          "status": "confirmed",
+          "createdAt": "2026-01-10T12:00:00.000Z",
+          "confirmedAt": "2026-01-10T12:00:01.000Z"
+        },
+        {
+          "id": "transaction-002",
+          "walletId": "wallet-001",
+          "recipientId": "contact-002",
+          "recipientName": "Carlos Hernández",
+          "amountInCents": 15000,
+          "currency": "MXN",
+          "status": "confirmed",
+          "createdAt": "2026-01-11T12:00:00.000Z",
+          "confirmedAt": "2026-01-11T12:00:01.000Z"
+        }
+      ],
+      "idempotencyRecords": []
+    },
+    {
+      "id": "wallet-002",
+      "userId": "user-002",
+      "balanceInCents": 250000,
+      "currency": "MXN",
+      "version": 1,
+      "transactions": [],
+      "idempotencyRecords": []
+    }
+  ],
+  "contacts": [
+    {
+      "id": "contact-001",
+      "userId": "user-001",
+      "name": "Ana Martínez",
+      "reference": "mock-001",
+      "favorite": true
+    },
+    {
+      "id": "contact-002",
+      "userId": "user-001",
+      "name": "Carlos Hernández",
+      "reference": "mock-002",
+      "favorite": false
+    },
+    {
+      "id": "contact-003",
+      "userId": "user-001",
+      "name": "María López",
+      "reference": "mock-003",
+      "favorite": true
+    },
+    {
+      "id": "contact-004",
+      "userId": "user-002",
+      "name": "Sandra Chávez",
+      "reference": "mock-004",
+      "favorite": true
+    },
+    {
+      "id": "contact-005",
+      "userId": "user-002",
+      "name": "Luis Eduardo de la Luz",
+      "reference": "mock-005",
+      "favorite": true
+    }
+  ]
+}

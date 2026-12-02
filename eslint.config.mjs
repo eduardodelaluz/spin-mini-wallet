@@ -83,5 +83,6 @@ export default defineConfig([
     'test-results/**',
     'docs/api/**',
     'next-env.d.ts',
+    'mocks/runtime/**',
   ]),
 ]);

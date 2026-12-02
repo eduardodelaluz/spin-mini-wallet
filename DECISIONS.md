@@ -151,3 +151,55 @@ internos de diferentes módulos.
 
 Reducir el acoplamiento y facilitar la evolución
 independiente de cada funcionalidad.
+
+## ADR-010: Servicios simulados mediante JSON Server
+
+### Estado
+
+Propuesto para implementación.
+
+### Contexto
+
+El challenge requiere una aplicación financiera
+simulada con servicios REST y API Routes.
+
+No exige un motor de base de datos real.
+
+### Decisión
+
+Utilizar JSON Server como proveedor de datos
+simulados y Axios como cliente HTTP.
+
+Next.js actuará como Backend for Frontend.
+
+### Justificación
+
+- Reduce el esfuerzo de infraestructura.
+- Permite demostrar consumo avanzado de servicios.
+- Facilita la creación de datos reproducibles.
+- Conserva la arquitectura hexagonal.
+- Permite validar errores de comunicación.
+
+### Consecuencias
+
+JSON Server no garantiza transacciones ACID.
+
+El estado financiero se almacenará mediante
+un agregado de persistencia por cartera.
+
+La confirmación utilizará mecanismos de
+idempotencia y exclusión mutua dentro
+del proceso de aplicación.
+
+### Limitaciones
+
+No existe garantía de concurrencia distribuida.
+
+El modelo no está diseñado para manejar
+operaciones financieras reales.
+
+### Evolución
+
+Los repositorios HTTP podrán sustituirse por
+adaptadores hacia servicios financieros reales
+sin modificar las reglas del dominio.

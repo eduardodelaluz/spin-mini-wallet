@@ -58,3 +58,6 @@ data/
 .idea/
 .DS_Store
 *.pem
+
+# Datos modificables de JSON Server
+/mocks/runtime/

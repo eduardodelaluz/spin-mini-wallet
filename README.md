@@ -44,7 +44,16 @@ selecciona una versión compatible de Node.js 24.
 npm run dev
 ```
 
-Abrir http://localhost:3000.
+La aplicación ejecuta dos servicios:
+
+- Next.js: puerto 3000 (http://localhost:3000).
+- JSON Server: puerto 4000 (http://localhost:4000).
+
+## Restablecer datos
+
+Detener los servicios y ejecutar:
+
+npm run mock:reset -- --confirm
 
 ## Validaciones
 
@@ -64,6 +73,14 @@ npm run test:e2e
 ```bash
 npm run docs:generate
 ```
+
+## Compilación
+
+npm run build
+
+## Ejecutar compilación local
+
+npm run start:local
 
 La documentación se genera en `docs/api`.
 
@@ -85,6 +102,8 @@ Fase 1: configuración inicial del proyecto.
 - Los servicios financieros serán simulados.
 - Las funcionalidades del negocio se encuentran pendientes.
 - Los controles de seguridad se incorporarán progresivamente.
+- JSON Server se utiliza exclusivamente como proveedor de datos simulados.
+- No representa una infraestructura bancaria ni ofrece garantías transaccionales distribuidas.
 
 ## Tiempo real invertido
 

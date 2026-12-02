@@ -79,6 +79,28 @@ module.exports = {
         pathNot: '^app/modules/$1/',
       },
     },
+    {
+      name: 'no-axios-in-business-core',
+      comment: 'El dominio y la aplicación deben depender de contratos, no de Axios.',
+      severity: 'error',
+      from: {
+        path: '^app/(modules/[^/]+|shared)/(domain|application)/',
+      },
+      to: {
+        path: '(^|/)axios(/|$)',
+      },
+    },
+    {
+      name: 'no-server-config-in-presentation',
+      comment: 'La presentación no debe acceder a configuración privada del servidor.',
+      severity: 'error',
+      from: {
+        path: '^app/(modules/[^/]+|shared)/presentation/',
+      },
+      to: {
+        path: '^app/config/http/get-server-http-config',
+      },
+    },
   ],
   options: {
     doNotFollow: {
