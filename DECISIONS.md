@@ -1,0 +1,153 @@
+# Decisiones arquitectónicas
+
+Este documento registra las decisiones técnicas
+adoptadas durante el desarrollo.
+
+## ADR-001: Uso de Next.js App Router
+
+Estado: propuesto para implementación.
+
+### Contexto
+
+El challenge solicita Next.js y TypeScript, permitiendo
+seleccionar una estrategia de navegación.
+
+### Decisión
+
+Utilizar App Router.
+
+### Justificación
+
+Permite organizar rutas, layouts, Server Components
+y Route Handlers dentro del mismo framework.
+
+### Alternativas
+
+Pages Router.
+
+### Consecuencias
+
+Debemos diferenciar correctamente los componentes
+de servidor y los componentes cliente.
+
+## ADR-002: Arquitectura modular y hexagonal
+
+Estado: propuesto para implementación.
+
+### Decisión
+
+Organizar el proyecto por módulos de negocio y separar
+dominio, aplicación, infraestructura y presentación.
+
+### Justificación
+
+Reduce el acoplamiento y facilita las pruebas
+independientes de las reglas financieras.
+
+### Consecuencias
+
+Introduce estructura adicional que deberá mantenerse
+proporcional al alcance del challenge.
+
+## ADR-003: TypeScript estricto y documentación
+
+Estado: propuesto para implementación.
+
+### Decisión
+
+Utilizar tipado estricto, contratos explícitos y
+documentación TSDoc en español.
+
+### Justificación
+
+Favorece la comprensión del código y previene errores
+de integración entre componentes del sistema.
+
+## ADR-004: Estrategia de pruebas
+
+Estado: propuesto para implementación.
+
+### Decisión
+
+Utilizar Vitest para pruebas unitarias e integración
+y Playwright para pruebas de extremo a extremo.
+
+### Justificación
+
+Permite validar reglas de negocio rápidamente y
+certificar recorridos desde un navegador real.
+
+## ADR-005: Instalación progresiva de dependencias
+
+Estado: propuesto para implementación.
+
+### Decisión
+
+Instalar herramientas funcionales cuando exista
+una necesidad identificada.
+
+### Justificación
+
+Evita dependencias innecesarias y reduce
+la complejidad inicial del proyecto.
+
+## ADR-006: Representación monetaria
+
+Estado: propuesto para implementación.
+
+### Decisión
+
+Utilizar centavos enteros seguros mediante
+Value Objects inmutables.
+
+### Justificación
+
+Evitar errores de precisión decimal y centralizar
+las invariantes monetarias.
+
+## ADR-007: Result Pattern
+
+Estado: propuesto para implementación.
+
+### Decisión
+
+Representar los errores esperados mediante
+uniones discriminadas de TypeScript.
+
+### Justificación
+
+Hacer explícitos los posibles resultados
+de las operaciones financieras.
+
+## ADR-008: Idempotencia y atomicidad
+
+Estado: propuesto para implementación.
+
+### Decisión
+
+Definir un puerto especializado para confirmar
+transferencias de manera atómica e idempotente.
+
+### Justificación
+
+Evitar cargos duplicados e inconsistencias
+durante reintentos y operaciones concurrentes.
+
+### Limitaciones
+
+La garantía efectiva depende de la implementación
+de infraestructura prevista para la Fase 3.
+
+## ADR-009: Independencia entre módulos
+
+Estado: propuesto para implementación.
+
+### Decisión
+
+Evitar dependencias directas entre los dominios
+internos de diferentes módulos.
+
+### Justificación
+
+Reducir el acoplamiento y facilitar la evolución
+independiente de cada funcionalidad.

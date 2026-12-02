@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+
+import { TransactionPolicy } from './transaction.policy';
+import { Money } from '@shared/domain/value-objects/money.vo';
+import { unwrapResult } from '@tests/helpers/unwrap-result';
+import type { Result } from '@shared/domain/result/result.type';
+import type { TransactionAmount } from '@modules/transactions/domain/value-objects/transaction-amount.vo';
+import type { DomainError } from '@shared/domain/errors/domain.error';
+
+describe('Política de transferencia', (): void => {
+  it('RN-001: debe rechazar montos iguales a cero', (): void => {
+    const policy = new TransactionPolicy();
+    const result: Result<TransactionAmount, DomainError> = policy.validate({
+      amountInCents: 0,
+      balance: unwrapResult(Money.create(10000)),
+      recipientId: 'contact-001',
+    });
+
+    expect(result.ok).toBe(false);
+
+    if (!result.ok) {
+      expect(result.error.code).toBe('INVALID_AMOUNT');
+    }
+  });
+
+  it('RN-002: debe rechazar fondos insuficientes', (): void => {
+    const policy = new TransactionPolicy();
+    const result: Result<TransactionAmount, DomainError> = policy.validate({
+      amountInCents: 10001,
+      balance: unwrapResult(Money.create(10000)),
+      recipientId: 'contact-001',
+    });
+
+    expect(result.ok).toBe(false);
+
+    if (!result.ok) {
+      expect(result.error.code).toBe('INSUFFICIENT_FUNDS');
+    }
+  });
+
+  it.each([null, '', ' '])(
+    'RN-003: debe rechazar un destinatario inválido',
+    (recipientId: string | null): void => {
+      const policy = new TransactionPolicy();
+      const result: Result<TransactionAmount, DomainError> = policy.validate({
+        amountInCents: 100,
+        balance: unwrapResult(Money.create(10000)),
+        recipientId,
+      });
+
+      expect(result.ok).toBe(false);
+
+      if (!result.ok) {
+        expect(result.error.code).toBe('RECIPIENT_REQUIRED');
+      }
+    }
+  );
+
+  it('debe aceptar una transferencia válida', (): void => {
+    const policy = new TransactionPolicy();
+    const result: Result<TransactionAmount, DomainError> = policy.validate({
+      amountInCents: 100,
+      balance: unwrapResult(Money.create(10000)),
+      recipientId: 'contact-001',
+    });
+
+    expect(unwrapResult(result).cents).toBe(100);
+  });
+
+  it('debe aceptar una transferencia por el saldo exacto', (): void => {
+    const policy = new TransactionPolicy();
+    const result: Result<TransactionAmount, DomainError> = policy.validate({
+      amountInCents: 10000,
+      balance: unwrapResult(Money.create(10000)),
+      recipientId: 'contact-001',
+    });
+
+    expect(result.ok).toBe(true);
+  });
+});

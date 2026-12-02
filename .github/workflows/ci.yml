@@ -1,0 +1,96 @@
+name: Calidad e integración continua
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Validación integral
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 20
+
+    env:
+      CI: true
+      HUSKY: '0'
+
+    steps:
+      - name: Recuperar código fuente
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Validar formato
+        run: npm run format:check
+
+      - name: Analizar código
+        run: npm run lint
+
+      - name: Verificar tipos
+        run: npm run typecheck
+
+      - name: Validar arquitectura
+        run: npm run architecture:check
+
+      - name: Validar documentación
+        run: npm run docs:check
+
+      - name: Ejecutar pruebas y cobertura
+        run: npm run test:coverage
+
+      - name: Auditar dependencias
+        run: npm run security:audit
+
+      - name: Compilar aplicación
+        run: npm run build
+
+      - name: Instalar navegador de pruebas
+        run: npx playwright install --with-deps chromium
+
+      - name: Ejecutar pruebas E2E
+        run: npx playwright test --project=chromium
+
+      - name: Generar documentación
+        run: npm run docs:generate
+
+      - name: Conservar reportes de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: ignore
+
+      - name: Conservar reportes E2E
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+
+      - name: Conservar documentación
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: technical-documentation
+          path: docs/api/

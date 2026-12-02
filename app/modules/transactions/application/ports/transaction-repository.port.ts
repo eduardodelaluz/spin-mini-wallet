@@ -1,0 +1,36 @@
+import type { Transaction } from '../../domain/entities/transaction.entity';
+
+/**
+ * Define las operaciones de consulta de movimientos
+ * financieros.
+ */
+export interface TransactionRepository {
+  /**
+   * Consulta los movimientos recientes de una cartera.
+   *
+   * @remarks
+   * Acceso: público por contrato.
+   *
+   * La implementación debe limitar los resultados
+   * y ordenarlos del más reciente al más antiguo.
+   *
+   * @param walletId - Identificador de la cartera.
+   * @param limit - Cantidad máxima de resultados.
+   *
+   * @returns Colección de transacciones de solo lectura.
+   */
+  findRecent(walletId: string, limit: number): Promise<ReadonlyArray<Transaction>>;
+
+  /**
+   * Consulta una transacción específica.
+   *
+   * @remarks
+   * Acceso: público por contrato.
+   *
+   * @param id - Identificador de la transacción.
+   * @param walletId - Cartera propietaria.
+   *
+   * @returns Transacción encontrada o null.
+   */
+  findByIdAndWalletId(id: string, walletId: string): Promise<Transaction | null>;
+}
