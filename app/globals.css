@@ -1,0 +1,69 @@
+@import 'tailwindcss';
+
+@import '@fontsource/playfair-display/400.css';
+@import '@fontsource/playfair-display/500.css';
+@import '@fontsource/playfair-display/700.css';
+
+/*
+ * Tokens visuales iniciales.
+ */
+:root {
+  color-scheme: light;
+
+  --app-color-background: #f8fafc;
+  --app-color-surface: #ffffff;
+  --app-color-foreground: #0f172a;
+  --app-color-muted: #475569;
+  --app-color-border: #cbd5e1;
+  --app-color-primary: #5825a5;
+  --app-color-focus: #2563eb;
+}
+
+/*
+ * Integración de los tokens con las utilidades
+ * generadas por Tailwind CSS.
+ */
+@theme inline {
+  --color-background: var(--app-color-background);
+  --color-surface: var(--app-color-surface);
+  --color-foreground: var(--app-color-foreground);
+  --color-muted: var(--app-color-muted);
+  --color-border: var(--app-color-border);
+  --color-primary: var(--app-color-primary);
+
+  --font-playfair: 'Playfair Display', 'sans-serif';
+  --font-sans: 'Playfair Display', Arial, Helvetica, sans-serif;
+}
+
+/*
+ * Comportamiento visual base del documento.
+ */
+body {
+  min-height: 100dvh;
+  background: var(--app-color-background);
+  color: var(--app-color-foreground);
+  font-family: var(--font-playfair), serif;
+}
+
+/*
+ * Indicador de foco para navegación por teclado.
+ */
+:focus-visible {
+  outline: 2px solid var(--app-color-focus);
+  outline-offset: 3px;
+}
+
+/*
+ * Respeta la preferencia de accesibilidad
+ * relacionada con movimiento reducido.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
