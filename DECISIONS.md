@@ -203,3 +203,47 @@ operaciones financieras reales.
 Los repositorios HTTP podrán sustituirse por
 adaptadores hacia servicios financieros reales
 sin modificar las reglas del dominio.
+
+## ADR011: Cliente HTTP desacoplado mediante Axios
+
+### Estado
+
+Propuesto para implementación.
+
+### Decisión
+
+Implementar un puerto HttpClient independiente
+de Axios y un adaptador AxiosHttpClient.
+
+Utilizar instancias independientes para
+el navegador y el servidor.
+
+### Justificación
+
+- Facilitar la sustitución del transporte.
+- Centralizar errores y configuración.
+- Evitar dependencias de Axios en el dominio.
+- Facilitar pruebas unitarias.
+- Controlar reintentos y cancelaciones.
+
+### Alternativas consideradas
+
+- Consumo directo de Axios.
+- Fetch API.
+- Axios Retry.
+- Interceptores recursivos.
+
+### Consecuencias
+
+Se incorpora una abstracción adicional,
+justificada por la necesidad de reutilizar
+el comportamiento HTTP.
+
+Los reintentos se controlan desde el adaptador
+y no mediante interceptores recursivos.
+
+### Limitaciones
+
+La infraestructura HTTP no implementa
+reglas financieras ni garantiza idempotencia
+del lado del servidor.

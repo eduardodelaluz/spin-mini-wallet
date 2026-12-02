@@ -101,6 +101,28 @@ module.exports = {
         path: '^app/config/http/get-server-http-config',
       },
     },
+    {
+      name: 'no-direct-axios-in-presentation',
+      comment: 'La presentación debe consumir contratos HTTP o servicios de aplicación.',
+      severity: 'error',
+      from: {
+        path: '^app/(app/|modules/[^/]+/presentation/|shared/presentation/)',
+      },
+      to: {
+        path: '(^|/)axios(/|$)',
+      },
+    },
+    {
+      name: 'no-server-http-client-in-presentation',
+      comment: 'La presentación cliente no debe importar el cliente HTTP privado.',
+      severity: 'error',
+      from: {
+        path: '^app/(modules/[^/]+|shared)/presentation/',
+      },
+      to: {
+        path: '^app/composition/http/get-server-http-client',
+      },
+    },
   ],
   options: {
     doNotFollow: {
