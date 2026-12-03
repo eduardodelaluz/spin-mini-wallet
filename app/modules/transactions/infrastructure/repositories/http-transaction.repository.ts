@@ -10,6 +10,7 @@ import type { TransactionMapper } from '../mappers/transaction.mapper';
 import { WALLET_TRANSACTIONS_SCHEMA } from '../schemas/wallet-transactions.schema';
 import type { HttpResponse } from '@shared/application/ports/http/http-response.interface';
 import type { WalletTransactionsDto } from '@modules/transactions/infrastructure/dto/wallet-transactions.dto';
+import type { TransactionReceipt } from '@modules/transactions/application/confirm-transaction/contracts/transaction-receipt.interface';
 
 /**
  * Recupera movimientos desde el agregado
@@ -152,5 +153,50 @@ export class HttpTransactionRepository implements TransactionRepository {
         'Los movimientos recibidos son inconsistentes.'
       );
     }
+  }
+
+  /**
+   * Recupera el comprobante de una transacción confirmada.
+   *
+   * @remarks
+   * - Acceso: público (`public`).
+   *
+   * Reutiliza el mecanismo existente de recuperación
+   * y validación de transacciones persistidas.
+   *
+   * No reconstruye el comprobante desde la entidad
+   * de dominio, debido a que esta no contiene todos
+   * los datos históricos requeridos.
+   *
+   * @param id - Identificador de la transacción.
+   * @param walletId - Identificador de la cartera autorizada.
+   * @returns Comprobante encontrado o `null`.
+   */
+  public async findReceiptByIdAndWalletId(
+    id: string,
+    walletId: string
+  ): Promise<TransactionReceipt | null> {
+    const transactions: readonly TransactionDto[] = await this.findTransactions(walletId);
+    const transaction: TransactionDto | undefined = transactions.find(
+      (item: TransactionDto): boolean => item.id === id
+    );
+
+    if (
+      !transaction ||
+      transaction.walletId !== walletId ||
+      transaction.status !== 'confirmed' ||
+      !transaction.confirmedAt
+    ) {
+      return null;
+    }
+
+    return Object.freeze({
+      transactionId: transaction.id,
+      recipientName: transaction.recipientName,
+      amountInCents: transaction.amountInCents,
+      currency: transaction.currency,
+      confirmedAt: transaction.confirmedAt,
+      status: 'confirmed',
+    });
   }
 }

@@ -66,6 +66,7 @@
     "eslint-plugin-tsdoc": "0.5.4",
     "husky": "9.1.7",
     "joi": "18.3.2",
+    "jose": "6.2.19",
     "jsdom": "29.1.1",
     "json-server": "0.17.4",
     "lint-staged": "17.6.3",

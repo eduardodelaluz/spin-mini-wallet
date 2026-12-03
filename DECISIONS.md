@@ -340,3 +340,142 @@ Utilizar persistencia transaccional,
 restricciones únicas de idempotencia,
 registro durable de operaciones en curso,
 control de concurrencia y auditoría financiera.
+
+## ADR013: Implementación del BFF mediante Route Handlers
+
+### Estado
+
+Aceptado para el alcance del reto.
+
+### Contexto
+ 
+La aplicación necesita consumir servicios REST
+simulados sin exponer directamente JSON Server al navegador.
+
+### Decisión
+
+Utilizar los Route Handlers de Next.js como
+Backend for Frontend (BFF).
+
+### Justificación
+
+- Centralizar la validación de solicitudes HTTP.
+- Mantener los servicios internos fuera del alcance directo
+  del navegador.
+- Separar las responsabilidades de presentación, aplicación
+  e infraestructura.
+- Centralizar la gestión de sesión y autorización.
+- Normalizar las respuestas y los errores HTTP.
+
+### Consecuencias
+
+El navegador consume exclusivamente las
+rutas públicas del BFF. El servidor utiliza una instancia
+independiente de Axios para consumir JSON Server.
+
+## ADR014: Gestión de sesión mediante JWT y cookies HttpOnly
+
+### Estado
+
+Aceptado para el entorno simulado.
+
+### Decisión
+
+Utilizar una cookie HttpOnly para almacenar
+el token de sesión, con SameSite y Secure cuando corresponda.
+
+### Justificación
+
+Evitar el acceso directo al token desde
+JavaScript y centralizar la validación de sesión en el servidor.
+
+### Limitaciones
+
+La autenticación es simulada. No representa
+un mecanismo de autenticación financiera productivo.
+
+## ADR015: Normalización de errores mediante RFC 9457
+
+### Estado
+
+Aceptado.
+
+### Decisión
+
+Utilizar Problem Details para representar
+errores HTTP de manera consistente.
+
+### Justificación
+
+Facilitar el consumo de errores desde
+la interfaz, evitar respuestas inconsistentes y prevenir
+la exposición de detalles internos.
+
+### ADR016: Validación de contratos mediante Joi
+
+### Estado
+
+Aceptado.
+
+### Decisión
+
+Validar parámetros, cuerpos de solicitudes
+y respuestas de servicios externos mediante Joi.
+
+### Justificación
+
+El tipado de TypeScript no garantiza
+la validez de los datos durante la ejecución.
+
+## ADR017: Protección CSRF y autorización de recursos
+
+### Estado
+
+Aceptado para el alcance del reto.
+
+### Decisión
+
+Validar el origen de las solicitudes que
+modifican información y obtener el identificador del usuario
+desde la sesión del servidor.
+
+###  Justificación
+
+Reducir riesgos de CSRF y prevenir
+consultas o modificaciones de recursos pertenecientes
+a otros usuarios.
+
+## ADR018: Reconciliación de operaciones inciertas
+
+### Estado
+
+Aceptado con limitaciones.
+
+### Contexto
+
+Una falla de comunicación no garantiza
+que una transferencia haya sido rechazada.
+
+### Decisión
+
+Registrar temporalmente las operaciones
+cuyo resultado sea desconocido y bloquear nuevas
+transferencias hasta recuperar un resultado concluyente.
+
+### Justificación
+
+Reducir el riesgo de duplicar transferencias
+o descontar el saldo más de una vez.
+
+### Limitaciones
+
+- El registro de operaciones inciertas reside en memoria.
+- No existe coordinación entre múltiples procesos.
+- JSON Server no proporciona garantías ACID.
+- La recuperación depende de la información persistida.
+
+### Evolución futura
+
+Implementar almacenamiento duradero,
+transacciones atómicas, idempotencia persistente y procesos
+de reconciliación.

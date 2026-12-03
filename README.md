@@ -78,11 +78,15 @@ npm run docs:generate
 
 ## Compilación
 
+```bash
 npm run build
+```
 
 ## Ejecutar compilación local
 
+```bash
 npm run start:local
+```
 
 La documentación se genera en `docs/api`.
 
