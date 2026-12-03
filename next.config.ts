@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 
+import { APPLICATION_ROUTES } from '@config/navigation/application-routes.constant';
 import { SECURITY_HEADERS } from '@config/security-headers.constant';
 
 /**
@@ -37,6 +38,15 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   reactStrictMode: true,
+  async redirects(): Promise<Awaited<ReturnType<NonNullable<NextConfig['redirects']>>>> {
+    return [
+      {
+        source: APPLICATION_ROUTES.root,
+        destination: APPLICATION_ROUTES.login,
+        permanent: false,
+      },
+    ];
+  },
   async headers(): Promise<HeaderConfiguration> {
     return [
       {

@@ -1,10 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { getSessionConfig } from '@config/security/get-session-config';
 import { getSessionCookieName } from '@shared/presentation/http/security/get-session-cookie-name';
 
 test.describe('Gestión de sesión', (): void => {
-  const { secureCookie } = getSessionConfig();
-  const cookieName = getSessionCookieName(secureCookie);
+  const cookieName = getSessionCookieName(false);
 
   test('debe impedir el acceso privado sin sesión', async ({ page }): Promise<void> => {
     await page.goto('/home');

@@ -189,3 +189,37 @@ sesión por caso. El proxy y sus aserciones se conservaron.
 
 Pasaron los cuatro casos del proxy, la suite completa de Vitest y
 la comprobación de TypeScript.
+
+## Prueba de la ruta raíz
+
+Se actualizó la prueba para verificar la redirección de la ruta
+raíz a `/login` en lugar de renderizar la pantalla de certificación.
+Pasaron la prueba focalizada, la suite completa y TypeScript.
+
+## Configuración de cookies en las pruebas E2E de sesión
+
+Playwright detenía el descubrimiento al importar la configuración
+marcada con `server-only`. Se aprobó calcular el nombre de la cookie
+con el modo HTTP de la suite, sin cargar la configuración de sesión.
+Pasaron los seis casos de sesión, incluidos el rechazo de la cookie
+inválida y la comprobación de que no hay un bucle de redirecciones.
+
+## Redirección de la ruta raíz antes del prerenderizado
+
+Se trasladó la redirección temporal de la ruta raíz a la
+configuración de Next.js para que se resuelva antes del renderizado.
+Se alineó el catálogo de navegación con la ruta privada `/home`.
+
+En desarrollo, la ruta raíz respondió con 307 y el acceso a
+`/home` sin sesión terminó en el formulario de login. Pasaron
+435 pruebas de Vitest, ocho pruebas E2E de entrada y sesión,
+y la verificación de TypeScript.
+
+## Datos de autenticación de las pruebas E2E de Wallet
+
+Se alinearon los correos y el saludo de las pruebas de navegación
+y Wallet con el fixture de E2E. La prueba de la cartera sin
+movimientos inicia sesión directamente con la segunda usuaria,
+de acuerdo con la navegación de sesiones del proyecto.
+
+Pasaron los 13 casos focalizados, la suite E2E completa y TypeScript.

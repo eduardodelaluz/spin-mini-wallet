@@ -1,13 +1,12 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Certificación de Mini Wallet', (): void => {
-  test('debe mostrar la pantalla inicial', async ({ page }): Promise<void> => {
+  test('debe redirigir al inicio de sesión desde la ruta raíz', async ({ page }): Promise<void> => {
     await page.goto('/');
 
+    await expect(page).toHaveURL(/\/login$/);
     await expect(
-      page.getByRole('heading', {
-        name: 'Mini Wallet',
-      })
+      page.getByRole('textbox', { name: 'Correo electrónico o teléfono' })
     ).toBeVisible();
   });
 

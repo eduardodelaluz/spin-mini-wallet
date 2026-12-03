@@ -771,3 +771,136 @@ Para una aplicación productiva se evaluaría integrar
 un proveedor de identidad, revocación de sesiones,
 rotación de credenciales y observabilidad de eventos
 de autenticación.
+
+## ADR023: Renderizado híbrido de Home y Wallet
+
+### Estado
+
+Propuesto. Pendiente de certificación.
+
+### Contexto
+
+Home requiere presentar información personalizada,
+saldo disponible y movimientos recientes.
+
+El proyecto dispone de casos de uso, infraestructura
+HTTP, mecanismos de sesión y un Design System interno.
+
+### Decisión
+
+Se utilizarán Server Components para recuperar
+la información inicial de Home.
+
+Los casos de uso existentes se ejecutarán directamente
+desde la raíz de composición.
+
+Las consultas independientes podrán ejecutarse
+en paralelo después de verificar la sesión.
+
+Los modelos de presentación serán serializables
+y no expondrán entidades completas del dominio.
+
+Los componentes interactivos utilizarán fronteras
+cliente cuando sea necesario.
+
+### Justificación
+
+Esta estrategia reduce solicitudes adicionales
+desde el navegador y evita duplicar infraestructura.
+
+También permite separar la recuperación de datos,
+la presentación visual y las reglas de negocio.
+
+### Manejo de errores
+
+Los errores de Wallet y movimientos se representan
+de manera independiente.
+
+Next.js administra los estados de carga mediante
+Suspense y los errores inesperados mediante
+Error Boundaries.
+
+### Seguridad
+
+El identificador del usuario procede exclusivamente
+de una sesión validada.
+
+No se utilizará caché global compartida para
+información financiera personalizada.
+
+Los mensajes técnicos no serán expuestos
+directamente al usuario.
+
+### Limitaciones
+
+La información financiera es simulada.
+
+Los movimientos utilizan inicialmente una descripción
+genérica porque la entidad Transaction no expone
+necesariamente el nombre del destinatario.
+
+La consistencia de las consultas paralelas no
+representa una fotografía transaccional atómica.
+
+### Mejoras futuras
+
+Evaluar un modelo de lectura enriquecido para
+los movimientos financieros.
+
+Incorporar mecanismos de actualización de información
+después de confirmar una transferencia.
+
+Evaluar observabilidad, paginación y consistencia
+de lecturas en un entorno productivo.
+
+## ADR024: Consolidación de rutas y aislamiento de pruebas E2E
+
+### Estado
+
+Propuesto. Pendiente de validación.
+
+### Contexto
+
+Durante la integración de Home se detectó un
+conflicto entre dos páginas que resolvían
+a la misma ruta pública.
+
+También se identificó que las pruebas E2E
+requieren una instancia independiente del
+servidor de datos simulados.
+
+### Decisión
+
+- Consolidar Home dentro del Route Group privado.
+- Eliminar las páginas duplicadas después de
+  integrar su funcionalidad.
+- Conservar un único RootLayout.
+- Mantener la autorización efectiva en las
+  páginas y mecanismos de acceso a datos.
+- Ejecutar Next.js y JSON Server durante el
+  desarrollo funcional.
+- Utilizar datos independientes para pruebas
+  de API y pruebas E2E.
+- Incorporar pruebas de regresión de navegación.
+
+### Justificación
+
+Los Route Groups permiten organizar páginas
+sin modificar las rutas públicas.
+
+El aislamiento de datos reduce la dependencia
+entre ambientes y facilita la reproducción
+de errores.
+
+### Limitaciones
+
+JSON Server no proporciona garantías
+transaccionales equivalentes a una base
+de datos productiva.
+
+La inicialización de datos E2E se realiza
+por ejecución de la suite y no por cada prueba.
+
+Las pruebas que modifiquen información
+financiera deberán disponer de mecanismos
+adicionales de aislamiento.

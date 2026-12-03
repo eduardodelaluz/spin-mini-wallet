@@ -1,0 +1,99 @@
+import { expect, Locator, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+/**
+ * Establece una sesión utilizando el usuario
+ * principal de los datos demostrativos.
+ *
+ * @param page - Página administrada por Playwright.
+ * @param identifier - Correo del usuario del fixture.
+ */
+async function authenticate(page: Page, identifier = 'eduardo@example.com'): Promise<void> {
+  await page.goto('/login');
+  await page
+    .getByRole('textbox', {
+      name: 'Correo electrónico o teléfono',
+    })
+    .fill(identifier);
+  await page
+    .getByRole('button', {
+      name: 'Continuar',
+    })
+    .click();
+  await expect(page).toHaveURL(/\/home$/);
+}
+
+test.describe('Home y Wallet', (): void => {
+  test('debe mostrar el nombre del usuario autenticado', async ({ page }): Promise<void> => {
+    await authenticate(page);
+
+    await expect(
+      page.getByRole('heading', {
+        name: 'Hola, Eduardo de la Luz',
+      })
+    ).toBeVisible();
+  });
+
+  test('debe presentar el saldo disponible', async ({ page }): Promise<void> => {
+    await authenticate(page);
+
+    await expect(
+      page.getByText('$5,000.00', {
+        exact: true,
+      })
+    ).toBeVisible();
+  });
+
+  test('debe mostrar los movimientos recientes', async ({ page }): Promise<void> => {
+    await authenticate(page);
+
+    const movements: Locator = page.getByRole('list', {
+      name: 'Movimientos recientes',
+    });
+
+    await expect(movements.getByRole('listitem')).toHaveCount(2);
+  });
+
+  test('debe conservar la información al recargar', async ({ page }): Promise<void> => {
+    await authenticate(page);
+
+    await page.reload();
+
+    await expect(
+      page.getByText('$5,000.00', {
+        exact: true,
+      })
+    ).toBeVisible();
+  });
+
+  test('debe presentar la acción de nueva transacción', async ({ page }): Promise<void> => {
+    await authenticate(page);
+
+    await expect(
+      page.getByRole('link', {
+        name: 'Nueva transacción',
+      })
+    ).toHaveAttribute('href', '/transactions/new');
+  });
+
+  test('no debe generar desplazamiento horizontal', async ({ page }): Promise<void> => {
+    await authenticate(page);
+
+    const hasOverflow = await page.evaluate(
+      (): boolean => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+
+    expect(hasOverflow).toBe(false);
+  });
+
+  test('debe presentar una Wallet sin movimientos', async ({ page }): Promise<void> => {
+    await authenticate(page, 'araceli@example.com');
+
+    await expect(page.getByText('Sin movimientos')).toBeVisible();
+    await expect(
+      page.getByText('$2,500.00', {
+        exact: true,
+      })
+    ).toBeVisible();
+  });
+});
