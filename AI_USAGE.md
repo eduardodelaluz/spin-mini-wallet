@@ -254,3 +254,46 @@ asistencia.
 
 Se corrigió la etiqueta `@throws` para documentar `RangeError` con
 sintaxis TSDoc. Pasaron ESLint y las pruebas del formateador.
+
+## Fases 7.2 y 7.3 - Administración de contactos
+
+### Herramientas utilizadas
+
+- ChatGPT.
+
+### Actividades asistidas
+
+- Diseño del puerto ContactsGateway.
+- Implementación del adaptador HTTP.
+- Validación de respuestas mediante Joi.
+- Gestión de consultas y mutaciones.
+- Componentes accesibles.
+- Prevención de envíos simultáneos.
+- Diseño de pruebas unitarias.
+- Documentación técnica.
+
+### Validación humana
+
+Registrar las modificaciones realizadas
+después de integrar el código con los
+contratos efectivos del BFF.
+
+Registrar los resultados de ESLint,
+TypeScript, Vitest y las pruebas funcionales.
+
+### Limitaciones
+
+La asistencia no tuvo acceso directo
+al repositorio local.
+
+Los contratos HTTP propuestos requieren
+comparación con las respuestas reales.
+
+## Validación de una lista vacía de contactos favoritos
+
+Se aprobó permitir listas vacías en el esquema de lectura de favoritos.
+Joi exigía al menos un elemento porque el esquema de contacto era
+obligatorio dentro de la lista. Se conservó la validación de los
+elementos presentes y la unicidad de sus identificadores.
+
+Pasaron las pruebas del gateway, la suite completa y TypeScript.

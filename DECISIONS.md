@@ -971,3 +971,74 @@ monedas y cantidades de mayor precisión.
 Evaluar mecanismos seguros de recuperación
 de borradores cuando exista un requerimiento
 funcional que lo justifique.
+
+## ADR025: Administración de contactos mediante Gateway
+
+### Estado
+
+Propuesto. Pendiente de certificación.
+
+### Contexto
+
+La creación de transferencias requiere consultar
+contactos favoritos y registrar destinatarios.
+
+El proyecto dispone de repositorios HTTP
+utilizados por los casos de uso del servidor.
+
+### Decisión
+
+Se incorpora un puerto ContactsGateway
+para representar las operaciones disponibles
+desde el navegador.
+
+El adaptador HttpContactsGateway reutiliza
+el cliente HTTP existente y valida las
+respuestas mediante Joi.
+
+TanStack Query administra la caché y
+las mutaciones.
+
+Los componentes reciben sus dependencias
+mediante contratos explícitos.
+
+### Justificación
+
+Se evita acoplar la interfaz a Axios
+y a los repositorios del servidor.
+
+Se facilita la sustitución de dependencias
+durante las pruebas unitarias.
+
+No se realizan actualizaciones optimistas
+para operaciones de registro.
+
+### Seguridad
+
+El propietario del contacto se obtiene
+desde la sesión del servidor.
+
+Las solicitudes POST no se reintentan
+automáticamente.
+
+La caché se limpia al cambiar de sesión.
+
+### Limitaciones
+
+La infraestructura utiliza JSON Server.
+
+Las respuestas HTTP deben homologarse
+con los contratos efectivos del BFF.
+
+Los errores de negocio deben clasificarse
+mediante códigos tipados.
+
+### Mejoras futuras
+
+Incorporar aislamiento de caché por sesión.
+
+Implementar reconciliación específica
+para registros con resultado incierto.
+
+Evaluar paginación y búsqueda de contactos
+cuando el volumen de información lo requiera.
