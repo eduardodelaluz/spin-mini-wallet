@@ -123,6 +123,39 @@ module.exports = {
         path: '^app/composition/http/get-server-http-client',
       },
     },
+    {
+      name: 'no-joi-in-business-core',
+      comment: 'El dominio y la aplicación no deben depender de Joi.',
+      severity: 'error',
+      from: {
+        path: '^app/(modules/[^/]+|shared)/(domain|application)/',
+      },
+      to: {
+        path: '(^|/)joi(/|$)',
+      },
+    },
+    {
+      name: 'no-axios-in-business-core',
+      comment: 'El núcleo de negocio debe utilizar contratos independientes.',
+      severity: 'error',
+      from: {
+        path: '^app/(modules/[^/]+|shared)/(domain|application)/',
+      },
+      to: {
+        path: '(^|/)axios(/|$)',
+      },
+    },
+    {
+      name: 'no-infrastructure-dto-in-domain',
+      comment: 'El dominio no debe depender de DTO externos.',
+      severity: 'error',
+      from: {
+        path: '^app/modules/[^/]+/domain/',
+      },
+      to: {
+        path: '^app/modules/[^/]+/infrastructure/dto/',
+      },
+    },
   ],
   options: {
     doNotFollow: {

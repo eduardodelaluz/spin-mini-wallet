@@ -1,44 +1,41 @@
 import type { Contact } from '../../domain/entities/contact.entity';
 
 /**
- * Define las operaciones necesarias para consultar
- * y registrar contactos.
+ * Define las operaciones de persistencia
+ * requeridas por el módulo de contactos.
  */
 export interface ContactRepository {
   /**
-   * Consulta los contactos favoritos de un usuario.
-   *
-   * @remarks
-   * Acceso: público por contrato.
+   * Recupera los contactos favoritos del usuario.
    *
    * @param userId - Identificador del propietario.
-   *
-   * @returns Colección de contactos de solo lectura.
+   * @returns Colección de contactos favoritos.
    */
   findFavorites(userId: string): Promise<ReadonlyArray<Contact>>;
 
   /**
-   * Busca un contacto perteneciente a un usuario.
-   *
-   * @remarks
-   * Acceso: público por contrato.
+   * Recupera un contacto perteneciente al usuario.
    *
    * @param id - Identificador del contacto.
    * @param userId - Identificador del propietario.
-   *
    * @returns Contacto encontrado o null.
    */
   findByIdAndUserId(id: string, userId: string): Promise<Contact | null>;
 
   /**
-   * Registra un contacto validado.
+   * Busca un contacto por referencia y propietario.
    *
-   * @remarks
-   * Acceso: público por contrato.
+   * @param reference - Referencia del destinatario.
+   * @param userId - Identificador del propietario.
+   * @returns Contacto encontrado o null.
+   */
+  findByReferenceAndUserId(reference: string, userId: string): Promise<Contact | null>;
+
+  /**
+   * Persiste un contacto nuevo.
    *
-   * @param contact - Entidad de tipo `Contact`.
-   *
-   * @returns Promesa que finaliza al persistir el contacto.
+   * @param contact - Entidad de contacto.
+   * @returns Promesa que finaliza al persistir.
    */
   save(contact: Contact): Promise<void>;
 }

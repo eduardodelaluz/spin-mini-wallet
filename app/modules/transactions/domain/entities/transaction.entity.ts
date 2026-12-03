@@ -161,6 +161,54 @@ export class Transaction {
   }
 
   /**
+   * Reconstruye una transacción previamente persistida.
+   *
+   * @remarks
+   * Acceso: público (`public`).
+   * Modificador adicional: estático (`static`).
+   *
+   * Conserva el estado almacenado sin ejecutar
+   * nuevamente una operación financiera.
+   *
+   * @param props - Información persistida.
+   * @returns Transacción reconstruida o error.
+   */
+  public static rehydrate(props: TransactionProps): Result<Transaction, DomainError> {
+    const validStatuses: readonly TransactionStatus[] = ['pending', 'confirmed', 'rejected'];
+
+    if (!validStatuses.includes(props.status)) {
+      return failure(
+        new DomainError('INVALID_TRANSACTION_STATE', 'El estado de la transacción no es válido.')
+      );
+    }
+
+    const result: Result<Transaction, DomainError> = Transaction.create({
+      id: props.id,
+      walletId: props.walletId,
+      recipientId: props.recipientId,
+      amount: props.amount,
+      createdAt: props.createdAt,
+    });
+
+    if (!result.ok) {
+      return result;
+    }
+
+    const transaction: Transaction = result.value;
+
+    return success(
+      new Transaction({
+        id: transaction.id,
+        walletId: transaction.walletId,
+        recipientId: transaction.recipientId,
+        amount: transaction.amount,
+        createdAt: transaction.createdAt,
+        status: props.status,
+      })
+    );
+  }
+
+  /**
    * Genera una transición válida de estado.
    *
    * @remarks

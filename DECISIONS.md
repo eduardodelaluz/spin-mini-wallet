@@ -247,3 +247,47 @@ y no mediante interceptores recursivos.
 La infraestructura HTTP no implementa
 reglas financieras ni garantiza idempotencia
 del lado del servidor.
+
+## ADR012: Validación y adaptación de datos externos
+
+### Estado
+
+Propuesto para implementación.
+
+### Decisión
+
+Utilizar DTO, esquemas Joi y Mappers para
+transformar datos externos en entidades.
+
+Los repositorios dependerán del puerto
+HttpClient y no directamente de Axios.
+
+### Justificación
+
+TypeScript no valida respuestas externas
+durante la ejecución.
+
+La separación facilita pruebas unitarias,
+sustitución de infraestructura y mantenimiento.
+
+### Alternativas consideradas
+
+- Utilizar directamente las respuestas HTTP.
+- Convertir interfaces DTO en entidades.
+- Incorporar Joi dentro del dominio.
+
+### Consecuencias
+
+Se requiere mantener sincronizados los DTO
+y los esquemas de validación.
+
+Se reduce el acoplamiento entre el dominio
+y los servicios externos.
+
+### Limitaciones
+
+JSON Server es una herramienta de simulación.
+
+No proporciona garantías de concurrencia,
+integridad referencial o transacciones
+equivalentes a una base de datos productiva.
