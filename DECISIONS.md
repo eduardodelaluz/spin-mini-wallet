@@ -628,3 +628,146 @@ para reducir la complejidad del challenge.
 Evaluar Storybook, temas dinámicos, pruebas de
 regresión visual y publicación independiente
 si el proyecto aumenta su alcance.
+
+## ADR021: Autenticación y gestión de estado de sesión
+
+### Estado
+
+Propuesto. Pendiente de certificación de la fase 5.
+
+### Contexto
+
+La aplicación requiere un mecanismo simulado de
+autenticación mediante correo electrónico o teléfono.
+
+El proyecto cuenta con un BFF, infraestructura HTTP,
+validación de solicitudes y componentes visuales
+reutilizables.
+
+### Decisión
+
+Se utilizará React Hook Form para administrar los
+formularios y Joi para validar la información capturada.
+
+TanStack Query administrará el ciclo de vida de las
+operaciones asíncronas de autenticación.
+
+La sesión será administrada por el BFF mediante una
+cookie HttpOnly.
+
+No se almacenarán tokens de autenticación en
+localStorage, sessionStorage ni Zustand.
+
+Las páginas utilizarán Server Components cuando
+no requieran interacción directa del usuario.
+
+Los formularios interactivos utilizarán Client
+Components.
+
+La comunicación con el BFF reutilizará el cliente
+HTTP existente.
+
+### Justificación
+
+Esta estrategia separa la gestión del formulario,
+el estado remoto y la sesión autenticada.
+
+Evita duplicar la infraestructura de autenticación
+implementada anteriormente.
+
+También facilita las pruebas unitarias, reduce el
+acoplamiento y limita la exposición de credenciales
+al código JavaScript del navegador.
+
+### Seguridad
+
+La validación del navegador no sustituye la
+validación del servidor.
+
+Cada endpoint privado debe verificar la sesión
+y los permisos correspondientes.
+
+Los errores visibles no deben revelar información
+interna ni confirmar la existencia de usuarios.
+
+Los reintentos automáticos de autenticación
+se encuentran deshabilitados.
+
+### Limitaciones
+
+El mecanismo de autenticación es demostrativo.
+
+No implementa contraseñas, OTP, MFA ni un proveedor
+externo de identidad.
+
+No debe considerarse un mecanismo de autenticación
+financiera listo para producción.
+
+### Consecuencias
+
+Los componentes visuales no administran directamente
+cookies ni tokens.
+
+El cierre de sesión debe limpiar los datos privados
+almacenados en el cliente.
+
+Las pruebas deben acreditar la persistencia de la
+sesión, las restricciones de navegación y los
+controles de autorización del BFF.
+
+## ADR022: Protección de navegación mediante Next.js Proxy
+
+### Estado
+
+Propuesto, pendiente de certificación integral.
+
+### Contexto
+
+La aplicación requiere separar las rutas públicas de las
+privadas y conservar la sesión simulada mediante una
+cookie HttpOnly.
+
+### Decisión
+
+Se incorpora proxy.ts utilizando la convención de Next.js 16.
+
+El Proxy realiza una comprobación preliminar de la
+existencia de la cookie de sesión.
+
+La validación efectiva del JWT y la autorización de
+recursos permanecen en el servidor y el BFF.
+
+### Justificación
+
+- Evitar solicitudes innecesarias hacia páginas privadas.
+- Mantener el Proxy libre de consultas HTTP.
+- Separar navegación y autorización.
+- Reutilizar los mecanismos de sesión existentes.
+- Evitar duplicar la implementación de autenticación.
+
+### Casos especiales considerados
+
+- Cookie inexistente.
+- Cookie vacía.
+- JWT manipulado.
+- JWT expirado.
+- Acceso directo a rutas privadas.
+- Redirecciones infinitas.
+- Acceso independiente a los endpoints de API.
+
+### Limitaciones
+
+La existencia de una cookie no demuestra que una
+sesión sea válida.
+
+El Proxy no sustituye la autorización del servidor.
+
+La autenticación implementada corresponde a una
+simulación para el challenge técnico.
+
+### Mejoras futuras
+
+Para una aplicación productiva se evaluaría integrar
+un proveedor de identidad, revocación de sesiones,
+rotación de credenciales y observabilidad de eventos
+de autenticación.

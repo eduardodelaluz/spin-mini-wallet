@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { GET } from '@/api/v1/health/route';
+import { GET } from '@/app/api/v1/health/route';
 
 describe('Endpoint de salud', (): void => {
   it('debe responder con un estado HTTP 200', (): void => {

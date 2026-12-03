@@ -13,14 +13,19 @@ import { fileURLToPath } from 'node:url';
 const SEED_FILE = fileURLToPath(new URL('../../mocks/fixtures/db.seed.json', import.meta.url));
 
 /**
- * Archivo de persistencia exclusivo de las pruebas.
+ * Archivo de persistencia exclusivo de la suite seleccionada.
  *
  * @type {string}
  * @access private
  * @constant
  */
 const TEST_DATABASE_FILE = fileURLToPath(
-  new URL('../../mocks/runtime/testing/db.json', import.meta.url)
+  new URL(
+    process.argv[2] === 'e2e'
+      ? '../../mocks/runtime/e2e/db.json'
+      : '../../mocks/runtime/testing/db.json',
+    import.meta.url
+  )
 );
 
 /**

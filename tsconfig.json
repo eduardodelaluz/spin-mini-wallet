@@ -28,7 +28,7 @@
       }
     ],
     "paths": {
-      "@/*": ["./app/*"],
+      "@/*": ["./*"],
       "@modules/*": ["./app/modules/*"],
       "@shared/*": ["./app/shared/*"],
       "@config/*": ["./app/config/*"],

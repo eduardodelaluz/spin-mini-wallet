@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 
 import type { LayoutProps } from '@shared/presentation/contracts/layout-props.interface';
 import { APPLICATION_CONFIG } from '@config/application.config';
+import { QueryProvider } from '@shared/presentation/providers/query/query-provider';
 
 import './globals.css';
 
@@ -46,7 +47,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps): ReactElement {
   return (
     <html lang={APPLICATION_CONFIG.locale}>
-      <body className="font-playfair antialiased">{children}</body>
+      <body className="font-playfair antialiased">
+        <QueryProvider>{children}</QueryProvider>
+      </body>
     </html>
   );
 }

@@ -121,3 +121,71 @@ Se aprobó buscar el campo obligatorio por su rol y nombre accesible.
 La prueba conserva las aserciones de `required`, `type` y
 `autocomplete`. Pasaron la prueba focalizada, la suite completa
 y la comprobación de TypeScript.
+
+## Fase 5: Autenticación
+
+### Herramientas utilizadas
+
+- ChatGPT.
+
+### Actividades asistidas
+
+- Diseño del flujo de autenticación.
+- Separación de responsabilidades.
+- Configuración de TanStack Query.
+- Integración de React Hook Form y Joi.
+- Propuesta de contratos de presentación.
+- Implementación inicial de hooks y formularios.
+- Definición de escenarios de pruebas.
+- Análisis de seguridad y accesibilidad.
+
+### Validaciones humanas pendientes
+
+- Compatibilidad con los contratos existentes del BFF.
+- Compatibilidad con los componentes del Design System.
+- Ejecución de TypeScript, ESLint y Prettier.
+- Ejecución de pruebas unitarias y E2E.
+- Verificación de la persistencia de sesión.
+- Revisión de la protección de rutas privadas.
+
+### Decisiones humanas
+
+Registrar aquí las propuestas aceptadas, modificadas
+o rechazadas después de revisar y ejecutar el código.
+
+### Limitaciones
+
+El código propuesto mediante IA no sustituye la
+revisión técnica ni la ejecución de las herramientas
+de calidad y seguridad del proyecto.
+
+## Delegación de la acción de autenticación
+
+Se aprobó que `useLogin` entregue solo los valores del formulario
+a la acción de autenticación. TanStack Query pasa un contexto
+adicional a la función de mutación. Se conservó la configuración
+sin reintentos y las aserciones del flujo de login.
+
+Pasaron las dos suites de login, la suite completa de Vitest y
+la comprobación de TypeScript.
+
+## Rutas de autenticación y entorno E2E
+
+Las pruebas de sesión encontraban respuestas 404 porque faltaban
+las páginas de login e inicio privado. Se conectaron los componentes
+existentes y se verificó la cookie del BFF en el servidor, conforme
+al ADR021. La suite E2E inicializa una copia independiente del
+fixture. La prueba de comunicación identifica el mensaje del
+formulario para distinguirlo del anunciador de rutas.
+
+Pasaron las 13 pruebas E2E y las 29 de API. La comparación SHA-256
+confirmó que la ejecución E2E conservó las bases de desarrollo y API.
+
+## Pruebas del proxy de navegación
+
+Vitest detenía la suite al cargar el marcador `server-only`.
+Se aprobó simularlo solo en esa suite y fijar sus variables de
+sesión por caso. El proxy y sus aserciones se conservaron.
+
+Pasaron los cuatro casos del proxy, la suite completa de Vitest y
+la comprobación de TypeScript.

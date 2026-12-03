@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { success } from '@shared/domain/result/success';
 import { failure } from '@shared/domain/result/failure';
 import { DomainError } from '@shared/domain/errors/domain.error';
-import { POST } from '@/api/v1/transactions/route';
+import { POST } from '@/app/api/v1/transactions/route';
 
 vi.mock('server-only', () => ({}));
 

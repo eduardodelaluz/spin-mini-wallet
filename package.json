@@ -38,15 +38,19 @@
     "mock:serve": "json-server --watch mocks/runtime/db.json --host 127.0.0.1 --port 4000",
     "mock:reset": "node scripts/mocks/reset.mjs",
     "mock:test:init": "node scripts/testing/initialize-test-data.mjs",
-    "mock:test:serve": "json-server --watch mocks/runtime/testing/db.json --host 127.0.0.1 --port 4100"
+    "mock:test:serve": "json-server --watch mocks/runtime/testing/db.json --host 127.0.0.1 --port 4100",
+    "mock:e2e:serve": "json-server --watch mocks/runtime/e2e/db.json --host 127.0.0.1 --port 4101"
   },
   "dependencies": {
+    "@hookform/resolvers": "7.0.10",
+    "@tanstack/react-query": "5.108.4",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "1.87.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "react-hook-form": "7.92.0",
     "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
