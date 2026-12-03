@@ -17,7 +17,7 @@ import { TRANSACTION_SCHEMA } from './transaction.schema';
 export const WALLET_TRANSACTIONS_SCHEMA: ObjectSchema<WalletTransactionsDto> =
   Joi.object<WalletTransactionsDto>({
     id: RESOURCE_ID_SCHEMA,
-    transactions: Joi.array().items(TRANSACTION_SCHEMA).required(),
+    transactions: Joi.array().items(TRANSACTION_SCHEMA.optional()).required(),
   })
     .unknown(true)
     .required();

@@ -53,7 +53,9 @@ La aplicación ejecuta dos servicios:
 
 Detener los servicios y ejecutar:
 
+```bash
 npm run mock:reset -- --confirm
+```
 
 ## Validaciones
 

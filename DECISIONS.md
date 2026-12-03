@@ -291,3 +291,52 @@ JSON Server es una herramienta de simulación.
 No proporciona garantías de concurrencia,
 integridad referencial o transacciones
 equivalentes a una base de datos productiva.
+
+## ADR013: Ejecución e idempotencia de transferencias
+
+### Estado
+
+Propuesto para implementación.
+
+### Contexto
+
+El challenge requiere simular cinco escenarios
+de confirmación y validar las reglas financieras.
+
+### Decisión
+
+Utilizar un puerto de ejecución financiera,
+un proveedor de escenarios sustituible,
+un mutex local y registros de idempotencia
+dentro del agregado Wallet.
+
+### Justificación
+
+La solución permite demostrar validaciones,
+concurrencia, recuperación de errores y
+prevención de cargos duplicados sin incorporar
+infraestructura externa innecesaria.
+
+### Alternativas consideradas
+
+- Ejecutar directamente un PATCH desde la UI.
+- Utilizar únicamente el estado del botón.
+- Incorporar Redis para bloqueo distribuido.
+- Utilizar una base de datos transaccional.
+
+### Consecuencias
+
+Las operaciones de una cartera se serializan
+dentro de un mismo proceso.
+
+Los comprobantes pueden recuperarse mediante
+la clave de idempotencia.
+
+Las garantías están limitadas por JSON Server.
+
+### Evolución productiva
+
+Utilizar persistencia transaccional,
+restricciones únicas de idempotencia,
+registro durable de operaciones en curso,
+control de concurrencia y auditoría financiera.
