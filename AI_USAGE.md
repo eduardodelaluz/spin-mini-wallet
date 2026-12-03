@@ -223,3 +223,34 @@ movimientos inicia sesión directamente con la segunda usuaria,
 de acuerdo con la navegación de sesiones del proyecto.
 
 Pasaron los 13 casos focalizados, la suite E2E completa y TypeScript.
+
+## Fase 7.0 y 7.1 - Captura monetaria
+
+### Herramientas utilizadas
+
+- ChatGPT.
+
+### Actividades asistidas
+
+- Análisis de requerimientos de transferencia.
+- Distribución de responsabilidades del estado.
+- Diseño de utilidades monetarias.
+- Propuesta de pruebas unitarias.
+- Documentación técnica.
+
+### Validación humana
+
+Se deberá registrar qué implementaciones fueron
+aceptadas, modificadas o rechazadas después de
+ejecutar las validaciones locales.
+
+### Limitaciones
+
+El código propuesto no fue ejecutado directamente
+sobre el repositorio del proyecto durante la
+asistencia.
+
+## TSDoc del formateador de centavos
+
+Se corrigió la etiqueta `@throws` para documentar `RangeError` con
+sintaxis TSDoc. Pasaron ESLint y las pruebas del formateador.

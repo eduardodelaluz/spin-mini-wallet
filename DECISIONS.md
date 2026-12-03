@@ -904,3 +904,70 @@ por ejecución de la suite y no por cada prueba.
 Las pruebas que modifiquen información
 financiera deberán disponer de mecanismos
 adicionales de aislamiento.
+
+## ADR024: Captura monetaria y estado de transferencia
+
+### Estado
+
+Propuesto. Pendiente de certificación.
+
+### Contexto
+
+El flujo de nueva transacción requiere capturar
+un importe, seleccionar un destinatario y
+presentar un resumen antes de confirmar.
+
+### Decisión
+
+Los formularios representarán los importes
+mediante cadenas de texto.
+
+Los importes validados se convertirán en
+números enteros expresados en centavos.
+
+Se reutilizarán los Value Objects y las
+políticas de dominio existentes.
+
+React Hook Form administrará la captura.
+
+Joi validará la estructura y el formato.
+
+TanStack Query administrará los datos remotos.
+
+Zustand conservará temporalmente el borrador
+entre las pantallas de captura y revisión.
+
+### Justificación
+
+La separación de responsabilidades evita
+duplicar información y reglas de negocio.
+
+La representación mediante centavos reduce
+problemas de precisión monetaria.
+
+### Seguridad
+
+El borrador no se persistirá en localStorage
+ni sessionStorage.
+
+Las validaciones realizadas en el navegador
+no sustituyen las validaciones del servidor.
+
+### Limitaciones
+
+Una recarga completa del navegador eliminará
+el borrador almacenado en memoria.
+
+La captura utiliza el punto como separador
+decimal y admite hasta dos posiciones.
+
+No se admiten conversiones entre monedas.
+
+### Mejoras futuras
+
+Evaluar una estrategia monetaria para múltiples
+monedas y cantidades de mayor precisión.
+
+Evaluar mecanismos seguros de recuperación
+de borradores cuando exista un requerimiento
+funcional que lo justifique.
