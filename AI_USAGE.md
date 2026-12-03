@@ -74,3 +74,50 @@ Pendiente de registrar.
 ### Evidencias
 
 Pendiente de ejecutar pruebas y validaciones.
+
+## Fase 4: Design System interno
+
+### Herramienta utilizada
+
+ChatGPT.
+
+### Actividades asistidas
+
+- Definición de Design Tokens.
+- Diseño de contratos de componentes.
+- Implementación de componentes React.
+- Integración con Tailwind CSS 4.
+- Propuesta de pruebas unitarias.
+- Configuración de pruebas de accesibilidad.
+- Documentación técnica.
+
+### Decisiones propuestas
+
+- Mantener un Design System interno.
+- Evitar una librería externa de componentes.
+- Separar contratos y variantes visuales.
+- Utilizar componentes funcionales.
+- Evitar fronteras de cliente innecesarias.
+- Incorporar un catálogo exclusivo de desarrollo.
+
+### Validación humana
+
+La implementación debe revisarse y ejecutarse
+en el repositorio del proyecto.
+
+Los resultados de pruebas, ajustes realizados
+y decisiones aceptadas deben registrarse después
+de su validación efectiva.
+
+## Tipado del contenido del botón
+
+Se aprobó declarar opcionales el texto de carga y los iconos de
+`ButtonContent`, conservando sus tipos derivados de `ButtonProps`.
+TypeScript y las siete pruebas del componente pasaron.
+
+## Consulta accesible en la prueba de Input
+
+Se aprobó buscar el campo obligatorio por su rol y nombre accesible.
+La prueba conserva las aserciones de `required`, `type` y
+`autocomplete`. Pasaron la prueba focalizada, la suite completa
+y la comprobación de TypeScript.

@@ -1,0 +1,75 @@
+/**
+ * Design Tokens de Mini Wallet.
+ *
+ * Centraliza las decisiones visuales del proyecto.
+ *
+ * Los tokens utilizan el prefijo ds para evitar
+ * colisiones con otras variables CSS.
+ *
+ * Los componentes deben consumir tokens semánticos
+ * en lugar de colores o dimensiones arbitrarias.
+ */
+
+:root {
+  /* Superficies */
+  --ds-color-background: #f8fafc;
+  --ds-color-surface: #ffffff;
+  --ds-color-surface-muted: #f1f5f9;
+
+  /* Contenido */
+  --ds-color-foreground: #0f172a;
+  --ds-color-muted: #475569;
+  --ds-color-border: #cbd5e1;
+  --ds-color-control-border: #64748b;
+
+  /* Identidad */
+  --ds-color-primary: #5825a5;
+  --ds-color-primary-hover: #461c87;
+  --ds-color-primary-active: #39166f;
+  --ds-color-primary-foreground: #ffffff;
+  --ds-color-primary-subtle: #ede5f9;
+
+  /* Estados satisfactorios */
+  --ds-color-success: #166534;
+  --ds-color-success-surface: #dcfce7;
+
+  /* Advertencias */
+  --ds-color-warning: #92400e;
+  --ds-color-warning-surface: #fef3c7;
+
+  /* Errores */
+  --ds-color-danger: #b91c1c;
+  --ds-color-danger-hover: #991b1b;
+  --ds-color-danger-surface: #fee2e2;
+  --ds-color-danger-foreground: #ffffff;
+
+  /* Información */
+  --ds-color-info: #1d4ed8;
+  --ds-color-info-surface: #dbeafe;
+
+  /* Accesibilidad */
+  --ds-color-focus: #2563eb;
+
+  /* Estados deshabilitados */
+  --ds-color-disabled: #e2e8f0;
+  --ds-color-disabled-foreground: #475569;
+
+  /* Tipografía */
+  --font-playfair: 'Playfair Display', 'sans-serif';
+  --ds-font-sans: 'Playfair Display', Arial, Helvetica, sans-serif;
+
+  /* Bordes */
+  --ds-radius-control: 0.5rem;
+  --ds-radius-card: 1rem;
+  --ds-radius-pill: 9999px;
+
+  /* Elevaciones */
+  --ds-shadow-card: 0 1px 2px rgb(15 23 42 / 6%), 0 4px 12px rgb(15 23 42 / 4%);
+
+  /* Movimiento */
+  --ds-duration-fast: 150ms;
+  --ds-duration-normal: 200ms;
+
+  /* Dimensiones accesibles */
+  --ds-control-min-height: 2.75rem;
+}

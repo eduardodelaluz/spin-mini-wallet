@@ -4,58 +4,100 @@
 @import '@fontsource/playfair-display/500.css';
 @import '@fontsource/playfair-display/700.css';
 
-/*
- * Tokens visuales iniciales.
+@import './shared/presentation/design-system/foundations/tokens.css';
+
+/**
+ * Compatibilidad con las variables definidas
+ * durante la configuración inicial del proyecto.
  */
 :root {
   color-scheme: light;
 
-  --app-color-background: #f8fafc;
-  --app-color-surface: #ffffff;
-  --app-color-foreground: #0f172a;
-  --app-color-muted: #475569;
-  --app-color-border: #cbd5e1;
-  --app-color-primary: #5825a5;
-  --app-color-focus: #2563eb;
+  --app-color-background: var(--ds-color-background);
+  --app-color-surface: var(--ds-color-surface);
+  --app-color-foreground: var(--ds-color-foreground);
+  --app-color-muted: var(--ds-color-muted);
+  --app-color-border: var(--ds-color-border);
+  --app-color-primary: var(--ds-color-primary);
+  --app-color-focus: var(--ds-color-focus);
 }
 
-/*
- * Integración de los tokens con las utilidades
- * generadas por Tailwind CSS.
+/**
+ * Adaptador entre los Design Tokens
+ * y las utilidades de Tailwind CSS 4.
  */
 @theme inline {
-  --color-background: var(--app-color-background);
-  --color-surface: var(--app-color-surface);
-  --color-foreground: var(--app-color-foreground);
-  --color-muted: var(--app-color-muted);
-  --color-border: var(--app-color-border);
-  --color-primary: var(--app-color-primary);
+  --color-background: var(--ds-color-background);
+  --color-surface: var(--ds-color-surface);
+  --color-surface-muted: var(--ds-color-surface-muted);
 
-  --font-playfair: 'Playfair Display', 'sans-serif';
-  --font-sans: 'Playfair Display', Arial, Helvetica, sans-serif;
+  --color-foreground: var(--ds-color-foreground);
+  --color-muted: var(--ds-color-muted);
+  --color-border: var(--ds-color-border);
+  --color-control-border: var(--ds-color-control-border);
+
+  --color-primary: var(--ds-color-primary);
+  --color-primary-hover: var(--ds-color-primary-hover);
+  --color-primary-active: var(--ds-color-primary-active);
+  --color-primary-foreground: var(--ds-color-primary-foreground);
+  --color-primary-subtle: var(--ds-color-primary-subtle);
+
+  --color-success: var(--ds-color-success);
+  --color-success-surface: var(--ds-color-success-surface);
+
+  --color-warning: var(--ds-color-warning);
+  --color-warning-surface: var(--ds-color-warning-surface);
+
+  --color-danger: var(--ds-color-danger);
+  --color-danger-hover: var(--ds-color-danger-hover);
+  --color-danger-surface: var(--ds-color-danger-surface);
+  --color-danger-foreground: var(--ds-color-danger-foreground);
+
+  --color-info: var(--ds-color-info);
+  --color-info-surface: var(--ds-color-info-surface);
+
+  --color-focus: var(--ds-color-focus);
+
+  --color-disabled: var(--ds-color-disabled);
+  --color-disabled-foreground: var(--ds-color-disabled-foreground);
+
+  --font-sans: var(--ds-font-sans);
+
+  --radius-control: var(--ds-radius-control);
+  --radius-card: var(--ds-radius-card);
+  --radius-pill: var(--ds-radius-pill);
+
+  --shadow-card: var(--ds-shadow-card);
 }
 
-/*
- * Comportamiento visual base del documento.
+/**
+ * Estilos base de la aplicación.
  */
-body {
-  min-height: 100dvh;
-  background: var(--app-color-background);
-  color: var(--app-color-foreground);
-  font-family: var(--font-playfair), serif;
+@layer base {
+  body {
+    min-height: 100dvh;
+    background-color: var(--ds-color-background);
+    color: var(--ds-color-foreground);
+    font-family: var(--ds-font-sans);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ds-color-focus);
+    outline-offset: 3px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
 }
 
-/*
- * Indicador de foco para navegación por teclado.
- */
-:focus-visible {
-  outline: 2px solid var(--app-color-focus);
-  outline-offset: 3px;
-}
-
-/*
- * Respeta la preferencia de accesibilidad
- * relacionada con movimiento reducido.
+/**
+ * Respeta las preferencias de usuarios que
+ * solicitan reducir animaciones y transiciones.
  */
 @media (prefers-reduced-motion: reduce) {
   *,

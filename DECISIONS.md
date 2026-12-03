@@ -553,3 +553,78 @@ En un sistema financiero real sería necesario utilizar
 persistencia transaccional, restricciones de unicidad,
 autenticación robusta y mecanismos de reconciliación
 duraderos.
+
+### ADR020: Design System interno
+
+### Estado
+
+Propuesto.
+
+### Contexto
+
+Mini Wallet requiere una interfaz consistente,
+responsive, accesible y fácil de mantener.
+
+La aplicación dispone de un dominio financiero
+independiente y de un Backend for Frontend.
+
+### Decisión
+
+Implementar un Design System interno dentro de
+shared/presentation/design-system.
+
+Utilizar Tailwind CSS 4 y Design Tokens semánticos.
+
+Utilizar Class Variance Authority para representar
+variantes visuales de los componentes.
+
+Conservar componentes funcionales de React y
+contratos independientes de TypeScript.
+
+### Justificación
+
+- Reducir duplicidad de estilos.
+- Mantener consistencia visual.
+- Facilitar las pruebas de componentes.
+- Evitar dependencias hacia módulos financieros.
+- Favorecer la accesibilidad.
+- Mantener un alcance adecuado para el challenge.
+
+### Estrategia de renderizado
+
+Los componentes visuales no deben convertirse
+innecesariamente en Client Components.
+
+Las fronteras de cliente se establecerán en
+formularios y componentes interactivos que
+requieran estado, eventos o APIs del navegador.
+
+### Seguridad
+
+Los componentes visuales no sustituyen las
+validaciones de dominio, autorización,
+idempotencia ni controles del BFF.
+
+### Alternativas consideradas
+
+- Material UI.
+- Librerías externas de componentes.
+- Design System como paquete npm independiente.
+- Storybook como catálogo visual.
+
+Estas alternativas no se incorporan inicialmente
+para reducir la complejidad del challenge.
+
+### Limitaciones
+
+- Se implementa únicamente un tema claro.
+- No existe un editor visual de temas.
+- No se publica como paquete independiente.
+- Las pruebas automatizadas de accesibilidad
+  no sustituyen una evaluación manual completa.
+
+### Trabajo futuro
+
+Evaluar Storybook, temas dinámicos, pruebas de
+regresión visual y publicación independiente
+si el proyecto aumenta su alcance.

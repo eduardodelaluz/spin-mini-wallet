@@ -22,7 +22,7 @@ export default defineConfig({
       'tests/integration/**/*.test.ts',
       'scripts/**/*.test.mjs',
     ],
-    exclude: ['node_modules/**', '.next/**', 'tests/e2e/**'],
+    exclude: ['node_modules/**', '.next/**', 'tests/e2e/**', 'tests/design-system'],
     clearMocks: true,
     restoreMocks: true,
     unstubEnvs: true,

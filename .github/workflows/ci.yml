@@ -72,6 +72,9 @@ jobs:
       - name: Ejecutar pruebas E2E
         run: npx playwright test --project=chromium
 
+      - name: Validar Design System y accesibilidad
+        run: npm run test:design-system
+
       - name: Generar documentación
         run: npm run docs:generate
 

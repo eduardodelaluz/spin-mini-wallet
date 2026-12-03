@@ -32,7 +32,7 @@ const IS_CI = Boolean(process.env.CI);
  */
 export default defineConfig({
   testDir: './tests/e2e',
-  testIgnore: '**/api/**',
+  testIgnore: ['**/api/**', '**/design-system/**'],
   fullyParallel: true,
   forbidOnly: IS_CI,
   retries: 0,

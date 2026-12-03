@@ -25,13 +25,15 @@
     "test:api": "npm run build && npm run test:api:run",
     "test:api:run": "playwright test --config=playwright.api.config.ts",
     "test:api:report": "playwright show-report playwright-report/api",
+    "test:design-system": "playwright test --config=playwright.design-system.config.ts",
+    "test:design-system:report": "playwright show-report playwright-report/design-system",
     "architecture:check": "depcruise --config .dependency-cruiser.cjs app",
     "docs:check": "node scripts/validate-documentation.mjs",
     "docs:generate": "typedoc",
     "security:audit": "npm audit --audit-level=high",
     "validate": "npm run format:check && npm run lint && npm run typecheck && npm run architecture:check && npm run docs:check && npm run test:coverage && npm run build",
     "validate:bff": "npm run validate && npm run security:audit && npm run test:api:run",
-    "validate:full": "npm run validate:bff && playwright test --project=chromium",
+    "validate:full": "npm run validate:bff && playwright test --project=chromium && npm run test:design-system",
     "mock:init": "node scripts/mocks/initialize.mjs",
     "mock:serve": "json-server --watch mocks/runtime/db.json --host 127.0.0.1 --port 4000",
     "mock:reset": "node scripts/mocks/reset.mjs",
@@ -39,9 +41,13 @@
     "mock:test:serve": "json-server --watch mocks/runtime/testing/db.json --host 127.0.0.1 --port 4100"
   },
   "dependencies": {
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.87.0",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
