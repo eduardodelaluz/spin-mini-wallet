@@ -60,3 +60,35 @@ describe('Política de reintentos HTTP', (): void => {
     expect(policy.shouldRetry('GET', error, 1, 2)).toBe(false);
   });
 });
+
+describe('Protección de operaciones de escritura', (): void => {
+  const policy = new DefaultRetryPolicy();
+  const methods: ReadonlyArray<HttpMethod> = ['POST', 'PUT', 'PATCH', 'DELETE'];
+
+  it.each(methods)(
+    'no debe reintentar automáticamente una petición %s',
+    (method: HttpMethod): void => {
+      const error = new HttpError(
+        'HTTP_SERVER_ERROR',
+        'Servicio no disponible.',
+        'correlation-test',
+        503
+      );
+      const result = policy.shouldRetry(method, error, 1, 2);
+
+      expect(result).toBe(false);
+    }
+  );
+
+  it('debe detener los reintentos al alcanzar el límite', (): void => {
+    const error = new HttpError('HTTP_NETWORK_ERROR', 'Error de comunicación.', 'correlation-test');
+
+    expect(policy.shouldRetry('GET', error, 3, 2)).toBe(false);
+  });
+
+  it('no debe reintentar una petición cancelada', (): void => {
+    const error = new HttpError('HTTP_CANCELLED', 'Petición cancelada.', 'correlation-test');
+
+    expect(policy.shouldRetry('GET', error, 1, 2)).toBe(false);
+  });
+});

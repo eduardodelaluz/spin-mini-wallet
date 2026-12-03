@@ -15,7 +15,7 @@ import { HttpResponse } from '@shared/application/ports/http/http-response.inter
  * - Mutabilidad: solo lectura.
  */
 const config: HttpConfig = {
-  baseUrl: 'http://127.0.0.1:4000',
+  baseUrl: process.env.MOCK_API_BASE_URL ?? 'http://127.0.0.1:4100',
   timeoutMs: 3000,
   maxRetries: 0,
   retryBaseDelayMs: 0,

@@ -63,6 +63,9 @@ jobs:
       - name: Compilar aplicación
         run: npm run build
 
+      - name: Ejecutar pruebas del BFF
+        run: npm run test:api:run
+
       - name: Instalar navegador de pruebas
         run: npx playwright install --with-deps chromium
 
@@ -78,6 +81,9 @@ jobs:
         with:
           name: coverage
           path: coverage/
+            playwright-report/
+            test-results/
+            docs/api/
           if-no-files-found: ignore
 
       - name: Conservar reportes E2E
@@ -87,6 +93,7 @@ jobs:
           name: playwright-report
           path: playwright-report/
           if-no-files-found: ignore
+          retention-days: 2
 
       - name: Conservar documentación
         if: success()
@@ -94,3 +101,4 @@ jobs:
         with:
           name: technical-documentation
           path: docs/api/
+          retention-days: 2

@@ -348,7 +348,7 @@ control de concurrencia y auditoría financiera.
 Aceptado para el alcance del reto.
 
 ### Contexto
- 
+
 La aplicación necesita consumir servicios REST
 simulados sin exponer directamente JSON Server al navegador.
 
@@ -439,7 +439,7 @@ Validar el origen de las solicitudes que
 modifican información y obtener el identificador del usuario
 desde la sesión del servidor.
 
-###  Justificación
+### Justificación
 
 Reducir riesgos de CSRF y prevenir
 consultas o modificaciones de recursos pertenecientes
@@ -479,3 +479,77 @@ o descontar el saldo más de una vez.
 Implementar almacenamiento duradero,
 transacciones atómicas, idempotencia persistente y procesos
 de reconciliación.
+
+### ADR019: Certificación y aislamiento del Backend for Frontend
+
+### Estado
+
+Propuesto.
+
+### Contexto
+
+El proyecto utiliza Next.js como Backend for Frontend,
+Axios como cliente HTTP y JSON Server como proveedor
+de datos simulados.
+
+Las pruebas de integración necesitan ejecutarse
+sin modificar los datos utilizados durante el desarrollo.
+
+Adicionalmente, las operaciones financieras requieren
+validaciones reproducibles y escenarios controlados.
+
+### Decisión
+
+Utilizar una instancia independiente de JSON Server
+para las pruebas automatizadas.
+
+Separar las pruebas HTTP del BFF de las pruebas
+E2E de interfaz gráfica mediante configuraciones
+independientes de Playwright.
+
+Conservar Vitest para las pruebas unitarias y de
+integración de infraestructura.
+
+### Justificación
+
+- Evitar contaminación de datos entre ambientes.
+- Facilitar la reproducción de errores.
+- Validar los contratos HTTP reales.
+- Verificar autorización y propiedad de recursos.
+- Evitar dependencias innecesarias de la interfaz gráfica.
+- Mantener la arquitectura y convenciones existentes.
+
+### Seguridad
+
+Los recursos privados deben validar la sesión y la
+propiedad del recurso.
+
+Las operaciones de escritura no deben reintentarse
+automáticamente ante resultados inciertos.
+
+Los datos financieros no deben almacenarse en caché.
+
+### Limitaciones
+
+JSON Server no proporciona garantías transaccionales
+ACID ni coordinación distribuida.
+
+Las garantías de concurrencia e idempotencia se limitan
+a los mecanismos implementados en la simulación.
+
+### Alternativas consideradas
+
+- Utilizar la persistencia de desarrollo para las pruebas.
+- Simular todos los repositorios durante las pruebas HTTP.
+- Incorporar una base de datos transaccional.
+
+Las alternativas anteriores se descartan para mantener
+el equilibrio entre reproducibilidad, alcance del reto
+y simplicidad de implementación.
+
+### Trabajo futuro
+
+En un sistema financiero real sería necesario utilizar
+persistencia transaccional, restricciones de unicidad,
+autenticación robusta y mecanismos de reconciliación
+duraderos.

@@ -7,9 +7,10 @@ import type { Result } from '@shared/domain/result/result.type';
 import type { TransactionAmount } from '@modules/transactions/domain/value-objects/transaction-amount.vo';
 import type { DomainError } from '@shared/domain/errors/domain.error';
 
+const policy = new TransactionPolicy();
+
 describe('Política de transferencia', (): void => {
   it('RN-001: debe rechazar montos iguales a cero', (): void => {
-    const policy = new TransactionPolicy();
     const result: Result<TransactionAmount, DomainError> = policy.validate({
       amountInCents: 0,
       balance: unwrapResult(Money.create(10000)),
@@ -77,4 +78,69 @@ describe('Política de transferencia', (): void => {
 
     expect(result.ok).toBe(true);
   });
+});
+
+describe('Casos límite de TransactionPolicy', (): void => {
+  const balance: Money = unwrapResult(Money.create(500000));
+
+  it('debe permitir transferir exactamente el saldo disponible', (): void => {
+    const result: Result<TransactionAmount, DomainError> = policy.validate({
+      amountInCents: 500000,
+      balance,
+      recipientId: 'contact-001',
+    });
+
+    expect(result.ok).toBe(true);
+  });
+
+  it('debe rechazar un centavo por encima del saldo', (): void => {
+    const result: Result<TransactionAmount, DomainError> = policy.validate({
+      amountInCents: 500001,
+      balance,
+      recipientId: 'contact-001',
+    });
+
+    expect(result).toMatchObject({
+      ok: false,
+      error: {
+        code: 'INSUFFICIENT_FUNDS',
+      },
+    });
+  });
+
+  it.each([0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1])(
+    'debe rechazar el importe inválido %s',
+    (amount: number): void => {
+      const result: Result<TransactionAmount, DomainError> = policy.validate({
+        amountInCents: amount,
+        balance,
+        recipientId: 'contact-001',
+      });
+
+      expect(result).toMatchObject({
+        ok: false,
+        error: {
+          code: 'INVALID_AMOUNT',
+        },
+      });
+    }
+  );
+
+  it.each([null, '', '   '])(
+    'debe rechazar un destinatario inválido',
+    (recipientId: string | null): void => {
+      const result: Result<TransactionAmount, DomainError> = policy.validate({
+        amountInCents: 10000,
+        balance,
+        recipientId,
+      });
+
+      expect(result).toMatchObject({
+        ok: false,
+        error: {
+          code: 'RECIPIENT_REQUIRED',
+        },
+      });
+    }
+  );
 });

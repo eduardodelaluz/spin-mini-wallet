@@ -76,6 +76,8 @@ npm run test:e2e
 npm run docs:generate
 ```
 
+La documentación se genera en `docs/api`.
+
 ## Compilación
 
 ```bash
@@ -88,7 +90,53 @@ npm run build
 npm run start:local
 ```
 
-La documentación se genera en `docs/api`.
+## Validación del Backend for Frontend
+
+El proyecto dispone de pruebas automatizadas para
+validar los servicios HTTP independientemente de la
+interfaz gráfica.
+
+### Validación de integridad
+
+```bash
+npm run project:check
+```
+
+### Pruebas unitarias
+
+```bash
+npm run test:unit
+```
+
+### Cobertura
+
+```bash
+npm run test:coverage
+```
+
+### Pruebas HTTP del BFF
+
+```bash
+npm run test:api
+```
+
+### Validación consolidada
+
+```bash
+npm run validate:bff
+```
+
+### Reporte de pruebas HTTP
+
+```bash
+npm run test:api:report
+```
+
+Las pruebas utilizan una instancia independiente de
+JSON Server en el puerto 4100.
+
+Los datos de prueba se inicializan automáticamente
+desde el fixture versionado del proyecto.
 
 ## Arquitectura
 
@@ -106,10 +154,11 @@ Fase 1: configuración inicial del proyecto.
 
 - No existe autenticación financiera real.
 - Los servicios financieros serán simulados.
-- Las funcionalidades del negocio se encuentran pendientes.
-- Los controles de seguridad se incorporarán progresivamente.
+- Las funcionalidades del negocio serán simuladas.
+- La aplicación utiliza autenticación y persistencia simuladas.
 - JSON Server se utiliza exclusivamente como proveedor de datos simulados.
 - No representa una infraestructura bancaria ni ofrece garantías transaccionales distribuidas.
+- Los mecanismos implementados tienen un propósito demostrativo y no deben utilizarse directamente para operar dinero real.
 
 ## Tiempo real invertido
 

@@ -15,7 +15,7 @@ describe.skipIf(process.env.RUN_MOCK_INTEGRATION !== 'true')(
   'Integración de cartera con JSON Server',
   (): void => {
     const config: HttpConfig = {
-      baseUrl: 'http://127.0.0.1:4000',
+      baseUrl: process.env.MOCK_API_BASE_URL ?? 'http://127.0.0.1:4100',
       timeoutMs: 3000,
       requestBudgetMs: 5000,
       maxRetries: 0,

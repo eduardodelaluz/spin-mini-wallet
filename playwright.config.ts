@@ -9,9 +9,9 @@ import { defineConfig, devices } from '@playwright/test';
  * - Mutabilidad: referencia constante.
  *
  * Se utiliza un puerto independiente del servidor
- * habitual de desarrollo.
+ * de desarrollo y de la suite de API.
  */
-const BASE_URL = 'http://127.0.0.1:3100';
+const BASE_URL = 'http://127.0.0.1:3101';
 
 /**
  * Indica si las pruebas se ejecutan en integración continua.
@@ -32,12 +32,14 @@ const IS_CI = Boolean(process.env.CI);
  */
 export default defineConfig({
   testDir: './tests/e2e',
+  testIgnore: '**/api/**',
   fullyParallel: true,
   forbidOnly: IS_CI,
   retries: 0,
   ...(IS_CI ? { workers: 1 } : {}),
   timeout: 30_000,
-  reporter: [['list'], ['html', { open: 'never' }]],
+  reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report/e2e' }]],
+  outputDir: 'test-results/e2e',
   use: {
     baseURL: BASE_URL,
     trace: 'retain-on-failure',
@@ -71,7 +73,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run start -- --port 3100',
+    command: 'npm run start -- --hostname 127.0.0.1 --port 3101',
     url: BASE_URL,
     reuseExistingServer: false,
     timeout: 120_000,
