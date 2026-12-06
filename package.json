@@ -93,7 +93,8 @@
     "tailwindcss": "4.3.3",
     "typedoc": "0.28.20",
     "typescript": "^5",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "zustand": "5.1.0"
   },
   "engines": {
     "node": ">=24 <25",

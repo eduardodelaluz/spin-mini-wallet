@@ -1042,3 +1042,79 @@ para registros con resultado incierto.
 
 Evaluar paginación y búsqueda de contactos
 cuando el volumen de información lo requiera.
+
+## ADR26: Gestión del borrador mediante Zustand
+
+### Estado
+
+Propuesto. Pendiente de certificación.
+
+### Contexto
+
+El flujo de transferencia requiere conservar
+información entre las pantallas de captura
+y revisión.
+
+React Hook Form administra la captura local,
+mientras que TanStack Query administra
+la información remota.
+
+### Decisión
+
+Se utiliza Zustand Vanilla mediante
+una factory de stores independientes.
+
+React Context distribuye la instancia
+del store a los componentes consumidores.
+
+El proveedor se incorpora al layout
+de transferencias de Next.js.
+
+### Justificación
+
+Se evita utilizar un singleton global
+durante el renderizado del servidor.
+
+Se facilita el aislamiento de instancias
+y la implementación de pruebas unitarias.
+
+Se conserva el estado durante la navegación
+entre páginas que comparten el layout.
+
+### Seguridad
+
+No se utiliza persistencia en el navegador.
+
+No se almacenan tokens ni información
+de autenticación.
+
+Las operaciones pendientes o inciertas
+no pueden modificarse arbitrariamente.
+
+Las claves de idempotencia se conservan
+durante el intento lógico de transferencia.
+
+### Alternativas evaluadas
+
+- React Context con useReducer.
+- Zustand mediante un hook global.
+- Redux Toolkit.
+- Persistencia en sessionStorage.
+
+### Limitaciones
+
+El borrador se pierde después de una recarga.
+
+La recuperación de operaciones inciertas
+requiere reconciliación con el servidor.
+
+La política de reintentos después de rechazos
+definitivos debe homologarse con el BFF.
+
+### Mejoras futuras
+
+Incorporar recuperación de operaciones
+pendientes desde el servidor.
+
+Evaluar aislamiento explícito del store
+mediante un identificador de sesión.
