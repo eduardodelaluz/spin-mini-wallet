@@ -1,23 +1,25 @@
 import Joi from 'joi';
 
 import type { ContactSummary } from '@modules/contacts/application/contracts/contact-summary.interface';
+import { CONTACT_SUMMARY_RULES } from './contact-summary-rules.constant';
 
 /**
- * Esquema de validación para la información
- * de contactos recibida desde el BFF.
+ * Define el esquema de validación de un
+ * resumen de contacto.
  *
  * @remarks
  * Tipo: `Joi.ObjectSchema<ContactSummary>`.
  *
  * Acceso: público mediante exportación del módulo.
  *
- * Mutabilidad: solo lectura de la referencia.
+ * Reutiliza las reglas de validación de las
+ * propiedades definidas en ContactSummary.
+ *
+ * Rechaza propiedades desconocidas que no
+ * pertenecen al contrato de aplicación.
  */
-export const CONTACT_SUMMARY_SCHEMA: Joi.ObjectSchema<ContactSummary> = Joi.object<ContactSummary>({
-  id: Joi.string().trim().min(1).required(),
-  name: Joi.string().trim().min(1).required(),
-  reference: Joi.string().trim().min(1).required(),
-  favorite: Joi.boolean().required(),
-})
+export const CONTACT_SUMMARY_SCHEMA: Joi.ObjectSchema<ContactSummary> = Joi.object<ContactSummary>(
+  CONTACT_SUMMARY_RULES
+)
   .required()
   .unknown(false);

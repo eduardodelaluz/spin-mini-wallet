@@ -27,7 +27,6 @@ export function RecipientSelector({
   onChange,
 }: RecipientSelectorProps): ReactElement {
   const [isCreating, setIsCreating] = useState(false);
-
   const query: UseQueryResult<readonly ContactSummary[], Error> = useFavoriteContacts(gateway);
 
   /**

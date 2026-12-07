@@ -66,14 +66,20 @@ test.describe('Home y Wallet', (): void => {
     ).toBeVisible();
   });
 
-  test('debe presentar la acción de nueva transacción', async ({ page }): Promise<void> => {
+  test('debe abrir el formulario de nueva transferencia desde Home', async ({
+    page,
+  }): Promise<void> => {
     await authenticate(page);
 
-    await expect(
-      page.getByRole('link', {
-        name: 'Nueva transacción',
-      })
-    ).toHaveAttribute('href', '/transactions/new');
+    const newTransactionLink = page.getByRole('link', { name: 'Nueva transacción' });
+    await expect(newTransactionLink).toHaveAttribute('href', '/transactions/new');
+    await newTransactionLink.click();
+
+    await expect(page).toHaveURL(/\/transactions\/new$/);
+    await expect(page.getByLabel('Importe en pesos mexicanos')).toBeVisible();
+    const favorites = page.getByRole('group', { name: 'Contactos favoritos' });
+    await expect(favorites.getByRole('radio', { name: /Ana Martínez/ })).toBeVisible();
+    await expect(favorites.getByRole('radio', { name: /María López/ })).toBeVisible();
   });
 
   test('no debe generar desplazamiento horizontal', async ({ page }): Promise<void> => {

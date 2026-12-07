@@ -1,9 +1,16 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import type { ReactElement } from 'react';
-import { ArrowLeft } from 'lucide-react';
 
-import { RecipientSelectionPreview } from '@composition/transactions/recipient-selection-preview';
+import { getWalletUseCase } from '@composition/use-cases/get-wallet-use-case';
+import { Alert } from '@shared/presentation/design-system/components/alert/alert';
+import { NewTransactionScreen } from '@composition/transactions/new-transaction-screen';
+import type { Session } from '@modules/authentication/application/session/contracts/session.interface';
+import { getPageSession } from '@composition/security/get-page-session';
+import { redirect } from 'next/navigation';
+import { APPLICATION_ROUTES } from '@config/navigation/application-routes.constant';
+import type { Result } from '@shared/domain/result/result.type';
+import type { Wallet } from '@modules/wallet/domain/entities/wallet.entity';
+import type { OperationError } from '@shared/application/types/operation-error.type';
 
 /**
  * Metadatos de la página de nueva transferencia.
@@ -48,33 +55,30 @@ export const metadata: Metadata = {
  *
  * @returns Página de nueva transferencia.
  */
-export default function NewTransactionPage(): ReactElement {
+export default async function NewTransactionPage(): Promise<ReactElement> {
+  const session: Session | null = await getPageSession();
+
+  if (!session) {
+    redirect(APPLICATION_ROUTES.login);
+  }
+
+  const walletResult: Result<Wallet, OperationError> = await getWalletUseCase().execute(
+    session.userId
+  );
+
+  if (!walletResult.ok) {
+    return (
+      <Alert variant="danger" title="Saldo no disponible">
+        No fue posible consultar tu saldo. Intenta nuevamente desde el inicio.
+      </Alert>
+    );
+  }
+
   return (
-    <section
-      aria-labelledby="new-transaction-title"
-      className="mx-auto flex w-full max-w-2xl flex-col gap-6"
-    >
-      <header className="flex flex-col gap-4">
-        <Link
-          href="/home"
-          className="inline-flex min-h-11 w-fit items-center gap-2 rounded-control px-2 text-sm font-medium text-primary hover:bg-primary-subtle"
-        >
-          <ArrowLeft aria-hidden="true" className="size-5" />
-          Volver al inicio
-        </Link>
+    <section className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+      <h1 className="text-2xl font-bold">Nueva transferencia</h1>
 
-        <div className="flex flex-col gap-2">
-          <h1 id="new-transaction-title" className="text-2xl font-bold text-foreground sm:text-3xl">
-            Nueva transferencia
-          </h1>
-
-          <p className="text-sm text-muted sm:text-base">
-            Selecciona un contacto favorito o registra un nuevo destinatario para enviar dinero.
-          </p>
-        </div>
-      </header>
-
-      <RecipientSelectionPreview />
+      <NewTransactionScreen balanceInCents={walletResult.value.balance.cents} />
     </section>
   );
 }

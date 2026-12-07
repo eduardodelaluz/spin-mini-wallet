@@ -11,6 +11,14 @@ describe('HttpContactsGateway', (): void => {
     reference: 'mock-001',
     favorite: true,
   };
+  const secondContact: ContactSummary = {
+    id: 'contact-003',
+    name: 'María López',
+    reference: 'mock-003',
+    favorite: true,
+  };
+  const favorite = { ...contact, userId: 'user-001' };
+  const meta = { requestId: 'request-001' };
   const httpClient: HttpClient = {
     get: vi.fn(),
     post: vi.fn(),
@@ -27,21 +35,24 @@ describe('HttpContactsGateway', (): void => {
 
   it('debe recuperar los contactos favoritos', async (): Promise<void> => {
     vi.mocked(httpClient.get).mockResolvedValue({
-      data: [contact],
+      data: {
+        data: [favorite, { ...secondContact, userId: 'user-001' }],
+        meta,
+      },
       status: 200,
       correlationId: 'correlation-001',
       attempts: 1,
       durationMs: 10,
     });
 
-    await expect(gateway.findFavorites()).resolves.toEqual([contact]);
+    await expect(gateway.findFavorites()).resolves.toEqual([contact, secondContact]);
 
     expect(httpClient.get).toHaveBeenCalledWith('/contacts', {});
   });
 
   it('debe aceptar una colección vacía', async (): Promise<void> => {
     vi.mocked(httpClient.get).mockResolvedValue({
-      data: [],
+      data: { data: [], meta },
       status: 200,
       correlationId: 'correlation-001',
       attempts: 1,
@@ -55,7 +66,7 @@ describe('HttpContactsGateway', (): void => {
     const controller = new AbortController();
 
     vi.mocked(httpClient.get).mockResolvedValue({
-      data: [],
+      data: { data: [], meta },
       status: 200,
       correlationId: 'correlation-001',
       attempts: 1,
@@ -71,43 +82,38 @@ describe('HttpContactsGateway', (): void => {
 
   it('debe rechazar una respuesta inválida', async (): Promise<void> => {
     vi.mocked(httpClient.get).mockResolvedValue({
-      data: [{ id: 'contact-001' }],
+      data: { data: [{ id: 'contact-001' }], meta },
       status: 200,
       correlationId: 'correlation-001',
       attempts: 1,
       durationMs: 10,
     });
 
-    await expect(gateway.findFavorites()).rejects.toThrow();
+    await expect(gateway.findFavorites()).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
   });
 
   it('debe rechazar contactos duplicados', async (): Promise<void> => {
     vi.mocked(httpClient.get).mockResolvedValue({
-      data: [contact, contact],
+      data: { data: [favorite, favorite], meta },
       status: 200,
       correlationId: 'correlation-001',
       attempts: 1,
       durationMs: 10,
     });
 
-    await expect(gateway.findFavorites()).rejects.toThrow();
+    await expect(gateway.findFavorites()).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
   });
 
   it('debe rechazar contactos que no sean favoritos', async (): Promise<void> => {
     vi.mocked(httpClient.get).mockResolvedValue({
-      data: [
-        {
-          ...contact,
-          favorite: false,
-        },
-      ],
+      data: { data: [{ ...favorite, favorite: false }], meta },
       status: 200,
       correlationId: 'correlation-001',
       attempts: 1,
       durationMs: 10,
     });
 
-    await expect(gateway.findFavorites()).rejects.toThrow();
+    await expect(gateway.findFavorites()).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
   });
 
   it('debe propagar errores de comunicación', async (): Promise<void> => {

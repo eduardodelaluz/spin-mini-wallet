@@ -1118,3 +1118,76 @@ pendientes desde el servidor.
 
 Evaluar aislamiento explícito del store
 mediante un identificador de sesión.
+
+## ADR027: Composición del formulario de transferencia
+
+### Estado
+
+Propuesto. Pendiente de integración y certificación.
+
+### Contexto
+
+La captura de una transferencia requiere
+coordinar el importe, el saldo disponible
+y la selección de destinatarios.
+
+El proyecto dispone de componentes,
+objetos de valor, casos de uso y mecanismos
+de gestión de estado desarrollados previamente.
+
+### Decisión
+
+Se reutilizan React Hook Form, Joi,
+TanStack Query y Zustand.
+
+El saldo inicial se recupera mediante
+un Server Component.
+
+Las interacciones se delegan a componentes
+cliente.
+
+El selector de destinatarios se integra
+mediante composición.
+
+Los formularios HTML permanecen separados.
+
+### Justificación
+
+Se evita duplicar reglas de negocio,
+repositorios y mecanismos de estado.
+
+Se mantiene la independencia entre
+presentación e infraestructura.
+
+Se facilita la implementación de pruebas
+unitarias mediante dependencias controladas.
+
+### Casos límite
+
+- Importe vacío.
+- Importe cero o negativo.
+- Más de dos decimales.
+- Saldo insuficiente.
+- Destinatario inexistente.
+- Regreso desde revisión.
+- Recarga completa del navegador.
+- Operación pendiente de resolución.
+
+### Limitaciones
+
+El saldo inicial puede quedar desactualizado.
+
+La revisión todavía no ejecuta operaciones.
+
+La recuperación de operaciones inciertas
+requiere mecanismos adicionales del servidor.
+
+### Mejoras futuras
+
+Revalidar el saldo y el destinatario
+antes de confirmar.
+
+Incorporar reconciliación de operaciones.
+
+Completar las pruebas de navegación
+y accesibilidad.

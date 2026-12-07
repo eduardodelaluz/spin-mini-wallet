@@ -4,8 +4,10 @@ import type { ContactsGateway } from '@modules/contacts/application/ports/contac
 import type { HttpClient } from '@shared/application/ports/http/http-client.interface';
 import { validateDto } from '@shared/infrastructure/validation/validate-dto';
 import { CONTACT_SUMMARY_SCHEMA } from './schemas/contact-summary.schema';
-import { FAVORITE_CONTACTS_SCHEMA } from './schemas/favorite-contacts.schema';
 import type { HttpResponse } from '@shared/application/ports/http/http-response.interface';
+import type { ContactResponse } from './contracts/contact-response.interface';
+import type { FavoriteContactsResponse } from './contracts/favorite-contacts-response.interface';
+import { FAVORITE_CONTACTS_RESPONSE_SCHEMA } from './schemas/favorite-contacts.schema';
 
 /**
  * Adaptador HTTP para consumir las operaciones
@@ -53,11 +55,21 @@ export class HttpContactsGateway implements ContactsGateway {
    */
   public async findFavorites(signal?: AbortSignal): Promise<readonly ContactSummary[]> {
     const options = signal ? { signal } : {};
-    const response: HttpResponse<readonly ContactSummary[]> = await this.httpClient.get<
-      readonly ContactSummary[]
-    >('/contacts', options);
+    const response: HttpResponse<FavoriteContactsResponse> =
+      await this.httpClient.get<FavoriteContactsResponse>('/contacts', options);
 
-    return validateDto<readonly ContactSummary[]>(FAVORITE_CONTACTS_SCHEMA, response.data);
+    const payload = validateDto(FAVORITE_CONTACTS_RESPONSE_SCHEMA, response.data);
+
+    return Object.freeze(
+      payload.data.map((contact: ContactResponse) =>
+        Object.freeze({
+          id: contact.id,
+          name: contact.name,
+          reference: contact.reference,
+          favorite: contact.favorite,
+        })
+      )
+    );
   }
 
   /**
