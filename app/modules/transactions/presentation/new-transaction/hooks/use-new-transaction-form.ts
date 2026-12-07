@@ -6,7 +6,11 @@ import { useForm, type UseFormReturn, useWatch } from 'react-hook-form';
 import type { SubmitEvent } from 'react';
 
 import { APPLICATION_ROUTES } from '@config/navigation/application-routes.constant';
-import { useTransactionDraftStore } from '../../transaction-draft/hooks/use-transaction-draft-store';
+import {
+  useTransactionDraftContext,
+  useTransactionDraftStore,
+} from '../../transaction-draft/hooks/use-transaction-draft-store';
+import { useCancelTransactionDraft } from '../../transaction-draft/navigation/use-cancel-transaction-draft';
 import { selectTransactionDraft } from '../../transaction-draft/selectors/select-transaction-draft';
 import { selectTransactionDraftStatus } from '../../transaction-draft/selectors/select-transaction-draft-status';
 import type { NewTransactionFormValues } from '../contracts/new-transaction-form-values.interface';
@@ -17,8 +21,6 @@ import { validateNewTransaction } from '../utilities/validate-new-transaction';
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import type { TransactionDraft } from '@modules/transactions/presentation/transaction-draft/contracts/transaction-draft.interface';
 import type { TransactionDraftStatus } from '@modules/transactions/presentation/transaction-draft/types/transaction-draft-status.type';
-import type { TransactionDraftStore } from '@modules/transactions/presentation/transaction-draft/types/transaction-draft-store.type';
-import type { SaveTransactionDraftInput } from '@modules/transactions/presentation/transaction-draft/contracts/save-transaction-draft-input.interface';
 
 /**
  * Coordina la captura y validación
@@ -41,14 +43,8 @@ export function useNewTransactionForm(
   const router: AppRouterInstance = useRouter();
   const draft: TransactionDraft | null = useTransactionDraftStore(selectTransactionDraft);
   const status: TransactionDraftStatus = useTransactionDraftStore(selectTransactionDraftStatus);
-  const saveDraft: (input: SaveTransactionDraftInput) => TransactionDraft =
-    useTransactionDraftStore(
-      (state: TransactionDraftStore): ((input: SaveTransactionDraftInput) => TransactionDraft) =>
-        state.saveDraft
-    );
-  const clearDraft: () => void = useTransactionDraftStore(
-    (state: TransactionDraftStore): (() => void) => state.clearDraft
-  );
+  const store = useTransactionDraftContext();
+  const cancelDraft = useCancelTransactionDraft();
   const isLocked = status === 'submitting' || status === 'uncertain';
   const form: UseFormReturn<NewTransactionFormValues, unknown, NewTransactionFormValues> =
     useForm<NewTransactionFormValues>({
@@ -80,7 +76,8 @@ export function useNewTransactionForm(
    * @param selectedId - Identificador del contacto.
    */
   function selectRecipient(selectedId: string): void {
-    if (isLocked) {
+    const current = store.getState();
+    if (current.isLeaving || current.status === 'submitting' || current.status === 'uncertain') {
       return;
     }
 
@@ -97,7 +94,8 @@ export function useNewTransactionForm(
    * @param values - Valores del formulario.
    */
   function submit(values: NewTransactionFormValues): void {
-    if (isLocked) {
+    const current = store.getState();
+    if (current.isLeaving || current.status === 'submitting' || current.status === 'uncertain') {
       return;
     }
 
@@ -124,7 +122,7 @@ export function useNewTransactionForm(
     }
 
     try {
-      saveDraft({
+      current.saveDraft({
         amountInCents: cents,
         recipientId: values.recipientId,
       });
@@ -155,18 +153,12 @@ export function useNewTransactionForm(
    * Cancela un borrador editable y regresa al inicio.
    */
   function cancel(): void {
-    try {
-      clearDraft();
-    } catch {
+    if (!cancelDraft()) {
       form.setError('root.business', {
         type: 'state',
-        message: 'Existe una transferencia pendiente de resolución.',
+        message: 'No fue posible cancelar la transferencia.',
       });
-
-      return;
     }
-
-    router.replace(APPLICATION_ROUTES.home);
   }
 
   return {

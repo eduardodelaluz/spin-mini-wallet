@@ -120,9 +120,78 @@ test.describe('Home y Wallet', (): void => {
     await page.getByRole('button', { name: 'Cancelar transferencia' }).click();
     await expect(page).toHaveURL(/\/home$/);
 
-    await page.goto('/transactions/review');
-    await expect(page.getByText('No existe una transferencia para revisar')).toBeVisible();
+    await expect(page.getByText('$5,000.00', { exact: true })).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/transactions\/new$/);
+    await expect(amount).toHaveValue('');
+    await expect(recipient).not.toBeChecked();
+
+    await page.goForward();
+    await expect(page).toHaveURL(/\/home$/);
+    await expect(page.getByText('$5,000.00', { exact: true })).toBeVisible();
     expect(transferPosts).toEqual([]);
+  });
+
+  test('debe reemplazar el acceso directo a revisión vacía por captura', async ({ page }) => {
+    await authenticate(page);
+    await page.goto('/transactions/review');
+
+    await expect(page).toHaveURL(/\/transactions\/new$/);
+    await expect(page.getByLabel('Importe en pesos mexicanos')).toHaveValue('');
+    await page.goBack();
+    await expect(page).toHaveURL(/\/home$/);
+  });
+
+  test('debe descartar el borrador al recargar la revisión', async ({ page }) => {
+    await authenticate(page);
+    await page.getByRole('link', { name: 'Nueva transacción' }).click();
+    await page.getByLabel('Importe en pesos mexicanos').fill('350');
+    await page.getByRole('radio', { name: /Ana Martínez/ }).check();
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page.getByRole('button', { name: 'Confirmar transferencia' })).toBeDisabled();
+
+    await page.reload();
+
+    await expect(page).toHaveURL(/\/transactions\/new$/);
+    await expect(page.getByLabel('Importe en pesos mexicanos')).toHaveValue('');
+    await expect(page.getByRole('radio', { name: /Ana Martínez/ })).not.toBeChecked();
+  });
+
+  test('debe limpiar la captura al cancelar un borrador editado', async ({ page }) => {
+    await authenticate(page);
+    await page.getByRole('link', { name: 'Nueva transacción' }).click();
+    await page.getByLabel('Importe en pesos mexicanos').fill('350');
+    await page.getByRole('radio', { name: /Ana Martínez/ }).check();
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await page.getByRole('button', { name: 'Editar transferencia' }).click();
+    await expect(page.getByLabel('Importe en pesos mexicanos')).toHaveValue('350.00');
+
+    await page.getByRole('button', { name: 'Cancelar transferencia' }).click();
+
+    await expect(page).toHaveURL(/\/home$/);
+    await page.getByRole('link', { name: 'Nueva transacción' }).click();
+    await expect(page.getByLabel('Importe en pesos mexicanos')).toHaveValue('');
+    await expect(page.getByRole('radio', { name: /Ana Martínez/ })).not.toBeChecked();
+  });
+
+  test('debe descartar datos privados al cambiar de cuenta desde revisión', async ({ page }) => {
+    await authenticate(page);
+    await page.getByRole('link', { name: 'Nueva transacción' }).click();
+    await page.getByLabel('Importe en pesos mexicanos').fill('350');
+    await page.getByRole('radio', { name: /Ana Martínez/ }).check();
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page.getByRole('button', { name: 'Confirmar transferencia' })).toBeDisabled();
+
+    await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await authenticate(page, 'araceli@example.com');
+    await expect(page.getByText('$2,500.00', { exact: true })).toBeVisible();
+    await page.goto('/transactions/review');
+
+    await expect(page).toHaveURL(/\/transactions\/new$/);
+    await expect(page.getByLabel('Importe en pesos mexicanos')).toHaveValue('');
+    await expect(page.getByRole('radio', { name: /Sandra Chávez/ })).not.toBeChecked();
+    await expect(page.getByRole('radio', { name: /Ana Martínez/ })).toHaveCount(0);
   });
 
   test('debe revisar con el saldo y los contactos de la sesión activa', async ({ page }) => {

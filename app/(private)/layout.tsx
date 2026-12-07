@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Wallet } from 'lucide-react';
 
 import { APPLICATION_ROUTES } from '@config/navigation/application-routes.constant';
+import { PrivateHistoryBoundary } from './private-history-boundary';
 import { LogoutControl } from '@composition/authentication/logout-control';
 import type { LayoutProps } from '@shared/presentation/contracts/layout-props.interface';
 
@@ -23,7 +24,7 @@ import type { LayoutProps } from '@shared/presentation/contracts/layout-props.in
  */
 export default function PrivateLayout({ children }: LayoutProps): ReactElement {
   return (
-    <div className="min-h-dvh bg-background">
+    <PrivateHistoryBoundary>
       <header className="border-b border-border bg-surface">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <Link
@@ -41,6 +42,6 @@ export default function PrivateLayout({ children }: LayoutProps): ReactElement {
       </header>
 
       {children}
-    </div>
+    </PrivateHistoryBoundary>
   );
 }

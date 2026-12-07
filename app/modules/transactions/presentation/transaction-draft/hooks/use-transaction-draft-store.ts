@@ -12,12 +12,12 @@ import { TransactionDraftContext } from '../context/transaction-draft.context';
  * en el contexto de React.
  *
  * @remarks
- * Acceso: privado al módulo, sin exportación.
+ * Acceso: público mediante exportación del módulo.
  *
  * @returns Instancia del store de transferencias.
  * @throws Error Cuando no existe el proveedor.
  */
-function useTransactionDraftContext(): TransactionDraftStoreApi {
+export function useTransactionDraftContext(): TransactionDraftStoreApi {
   const store: TransactionDraftStoreApi | null = useContext(TransactionDraftContext);
 
   if (store === null) {

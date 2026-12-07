@@ -33,6 +33,7 @@ export function createTransactionDraftStore(
 ): TransactionDraftStoreApi {
   return createStore<TransactionDraftStore>()((set, get) => ({
     ...INITIAL_TRANSACTION_DRAFT_STATE,
+    isLeaving: false,
 
     saveDraft(input: SaveTransactionDraftInput): TransactionDraft {
       const current: TransactionDraftStore = get();

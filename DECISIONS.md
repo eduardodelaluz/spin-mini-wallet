@@ -1200,55 +1200,55 @@ Aceptado para la fase 7.6.
 
 ### Contexto
 
-La pantalla de revisión necesita reunir el importe 
-del borrador, el destinatario seleccionado y el 
-saldo disponible del titular. La sesión y el 
-saldo se resuelven por petición, mientras 
-que el borrador se conserva en memoria durante 
+La pantalla de revisión necesita reunir el importe
+del borrador, el destinatario seleccionado y el
+saldo disponible del titular. La sesión y el
+saldo se resuelven por petición, mientras
+que el borrador se conserva en memoria durante
 la navegación.
 
 ### Decisión
 
-La ruta `/transactions/review` verifica la sesión 
-en el servidor y consulta el saldo con el 
-identificador del usuario autenticado. El 
-estado de carga del segmento permite 
-prerenderizar la estructura de la ruta 
+La ruta `/transactions/review` verifica la sesión
+en el servidor y consulta el saldo con el
+identificador del usuario autenticado. El
+estado de carga del segmento permite
+prerenderizar la estructura de la ruta
 mientras se resuelven los datos de la petición.
 
-La pantalla deriva el resumen del borrador de 
-Zustand, los contactos favoritos consultados 
-a través del BFF y el saldo recuperado en el 
-servidor. Reutiliza la validación monetaria de 
+La pantalla deriva el resumen del borrador de
+Zustand, los contactos favoritos consultados
+a través del BFF y el saldo recuperado en el
+servidor. Reutiliza la validación monetaria de
 la captura y calcula el saldo estimado en centavos.
 
 ### Justificación
 
-Se aplican las mismas reglas al capturar y revisar 
-una transferencia. El resumen se calcula a partir 
-de los datos existentes y evita mantener una 
+Se aplican las mismas reglas al capturar y revisar
+una transferencia. El resumen se calcula a partir
+de los datos existentes y evita mantener una
 copia independiente que pueda quedar desactualizada.
 
 ### Seguridad
 
-El saldo se consulta para el titular de la sesión 
-y el BFF conserva la autorización sobre los contactos. 
-La pantalla recibe el saldo en centavos y obtiene 
+El saldo se consulta para el titular de la sesión
+y el BFF conserva la autorización sobre los contactos.
+La pantalla recibe el saldo en centavos y obtiene
 los favoritos mediante el gateway existente.
 
 ### Limitaciones
 
-El saldo y los contactos son instantáneas. Al 
-ejecutar la transferencia, el servidor deberá 
-revalidar el saldo, la disponibilidad del 
+El saldo y los contactos son instantáneas. Al
+ejecutar la transferencia, el servidor deberá
+revalidar el saldo, la disponibilidad del
 destinatario y su pertenencia al usuario.
 
 ### Verificación
 
-Se comprobó en Chromium que dos cuentas semilla 
-con saldos distintos ven el saldo y el destinatario 
-correspondientes a su sesión. También se verificó 
-la redirección a Login al abrir la revisión sin 
+Se comprobó en Chromium que dos cuentas semilla
+con saldos distintos ven el saldo y el destinatario
+correspondientes a su sesión. También se verificó
+la redirección a Login al abrir la revisión sin
 sesión.
 
 ## ADR029: Edición y cancelación del borrador desde la revisión
@@ -1259,42 +1259,109 @@ Aceptado para la fase 7.6.
 
 ### Contexto
 
-Desde la revisión, el usuario puede volver a la 
-captura o descartar el borrador. El estado de la 
-operación puede cambiar entre el renderizado de la 
+Desde la revisión, el usuario puede volver a la
+captura o descartar el borrador. El estado de la
+operación puede cambiar entre el renderizado de la
 pantalla y la ejecución de una acción.
 
 ### Decisión
 
-Editar regresa a la captura y conserva el borrador y su 
-clave de idempotencia. Cancelar comprueba que el borrador 
-siga editable, lo limpia y vuelve a Inicio. Ambas 
-acciones consultan el estado vigente del store al 
-ejecutarse y quedan bloqueadas durante operaciones en 
+Editar regresa a la captura y conserva el borrador y su
+clave de idempotencia. Cancelar comprueba que el borrador
+siga editable, lo limpia y vuelve a Inicio. Ambas
+acciones consultan el estado vigente del store al
+ejecutarse y quedan bloqueadas durante operaciones en
 estado `submitting` o `uncertain`.
 
-La confirmación se muestra deshabilitada. El alcance de 
+La confirmación se muestra deshabilitada. El alcance de
 la fase termina en la revisión del borrador.
 
 ### Justificación
 
-Consultar el store al ejecutar la acción evita que un 
-controlador obtenido en un render anterior edite o 
-cancele una operación que ya se bloqueó. Conservar la 
-clave al volver a captura mantiene la identidad del 
-intento mientras el importe y el destinatario sigan 
+Consultar el store al ejecutar la acción evita que un
+controlador obtenido en un render anterior edite o
+cancele una operación que ya se bloqueó. Conservar la
+clave al volver a captura mantiene la identidad del
+intento mientras el importe y el destinatario sigan
 siendo los mismos.
 
 ### Limitaciones
 
-El borrador se pierde al recargar el navegador porque 
-se conserva en memoria. La recuperación de operaciones 
+El borrador se pierde al recargar el navegador porque
+se conserva en memoria. La recuperación de operaciones
 inciertas requiere reconciliación con el servidor.
 
 ### Verificación
 
-Las pruebas comprobaron la conservación de la clave, la 
-limpieza al cancelar y el bloqueo de acciones obtenidas 
-antes de la transición a un estado pendiente. En Chromium 
-se verificó el recorrido de captura, revisión, edición y 
+Las pruebas comprobaron la conservación de la clave, la
+limpieza al cancelar y el bloqueo de acciones obtenidas
+antes de la transición a un estado pendiente. En Chromium
+se verificó el recorrido de captura, revisión, edición y
 cancelación, con cero solicitudes `POST` a `/api/v1/transactions`.
+
+## ADR030: Protección de navegación y ciclo de vida del borrador
+
+### Estado
+
+Propuesto para la fase 7.7, pendiente de certificación.
+
+### Contexto
+
+El borrador se conserva en memoria durante la navegación
+entre captura y revisión. Un acceso directo, una recarga
+o el historial del navegador pueden llevar al usuario a
+una ruta incompatible con el estado vigente.
+
+### Decisión
+
+Mantener la verificación de sesión en servidor y aplicar
+una política de navegación en cliente dentro del
+proveedor existente.
+
+La revisión sin borrador redirige a captura mediante
+reemplazo del historial. Los estados `submitting` y
+`uncertain` impiden editar o cancelar.
+
+La cancelación explícita tiene prioridad sobre la
+redirección por borrador vacío.
+
+El cierre de sesión limpia la caché privada y descarta
+el estado local.
+
+No se agrega persistencia del borrador ni se modifica
+la confirmación deshabilitada.
+
+### Justificación
+
+Separar la política de navegación de la autorización
+permite probar las transiciones sin duplicar mecanismos
+de seguridad.
+
+Conservar el proveedor compartido mantiene la identidad
+del intento al editar y evita recuperar borradores
+cancelados mediante el historial.
+
+### Limitaciones
+
+La memoria del navegador no garantiza recuperación
+tras recarga, cierre de pestaña o cambio de sesión.
+
+La reconciliación de operaciones inciertas requiere
+el servidor y corresponde a la fase 8.
+
+La política no intercepta todos los mecanismos de
+salida del navegador ni reemplaza la autorización
+del BFF.
+
+### Verificación
+
+Pendiente de ejecutar pruebas unitarias, de integración
+y Chromium en el repositorio real.
+
+Se verificará acceso directo, recarga, historial,
+edición, cancelación, cambio de sesión y bloqueo de
+operaciones pendientes, sin solicitudes POST a
+`/api/v1/transactions`.
+
+Registrar resultados reales antes de cambiar el estado
+a aceptado.

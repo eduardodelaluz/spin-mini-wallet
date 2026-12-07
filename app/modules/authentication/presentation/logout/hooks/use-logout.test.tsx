@@ -47,6 +47,8 @@ describe('useLogout', (): void => {
       balanceInCents: 500_000,
     });
 
+    const cancelQueries = vi.spyOn(queryClient, 'cancelQueries');
+    const clear = vi.spyOn(queryClient, 'clear');
     const action: Mock = vi.fn().mockResolvedValue(undefined);
 
     /**
@@ -65,6 +67,9 @@ describe('useLogout', (): void => {
     });
 
     expect(action).toHaveBeenCalledTimes(1);
+    expect(action).toHaveBeenCalledBefore(cancelQueries);
+    expect(cancelQueries).toHaveBeenCalledBefore(clear);
+    expect(clear).toHaveBeenCalledBefore(mocks.replaceBrowserLocation);
     expect(queryClient.getQueryData(['wallet'])).toBeUndefined();
     expect(mocks.replaceBrowserLocation).toHaveBeenCalledWith('/login');
   });

@@ -15,6 +15,11 @@ const { push, replace } = vi.hoisted(() => ({
   replace: vi.fn(),
 }));
 
+const { replaceBrowserLocation } = vi.hoisted(() => ({ replaceBrowserLocation: vi.fn() }));
+vi.mock('@shared/presentation/utilities/replace-browser-location', () => ({
+  replaceBrowserLocation,
+}));
+
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
     push,
@@ -125,7 +130,8 @@ describe('useNewTransactionForm', (): void => {
       result.current.cancel();
     });
 
-    expect(replace).toHaveBeenCalledWith('/home');
+    expect(replaceBrowserLocation).toHaveBeenCalledWith('/home');
+    expect(replace).not.toHaveBeenCalled();
   });
 
   it('debe actualizar la selección observada', async (): Promise<void> => {

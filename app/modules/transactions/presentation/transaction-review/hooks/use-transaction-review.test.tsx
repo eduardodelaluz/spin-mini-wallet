@@ -11,6 +11,11 @@ import { createTransactionDraftStore } from '../../transaction-draft/store/creat
 import { useTransactionReview } from './use-transaction-review';
 
 const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
+const { replaceBrowserLocation } = vi.hoisted(() => ({ replaceBrowserLocation: vi.fn() }));
+vi.mock('@shared/presentation/utilities/replace-browser-location', () => ({
+  replaceBrowserLocation,
+}));
+
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace }) }));
 
 /**
@@ -63,11 +68,13 @@ function setup(
 
 describe('useTransactionReview', () => {
   it('presenta el estado vacío y bloquea las acciones', () => {
-    const { result } = setup(false);
+    const findFavorites = vi.fn().mockResolvedValue([contact]);
+    const { result } = setup(false, findFavorites);
     expect(result.current.state.status).toBe('empty');
     result.current.edit();
     result.current.cancel();
     result.current.retry();
+    expect(findFavorites).not.toHaveBeenCalled();
     expect(replace).not.toHaveBeenCalled();
   });
 
@@ -113,7 +120,8 @@ describe('useTransactionReview', () => {
     act(() => result.current.cancel());
 
     expect(store.getState()).toMatchObject({ status: 'empty', draft: null });
-    expect(replace).toHaveBeenCalledWith('/home');
+    expect(replaceBrowserLocation).toHaveBeenCalledWith('/home');
+    expect(replace).not.toHaveBeenCalled();
   });
 
   it.each(['submitting', 'uncertain'] as const)(
@@ -136,6 +144,7 @@ describe('useTransactionReview', () => {
       result.current.cancel();
       expect(store.getState()).toMatchObject({ status, draft });
       expect(replace).not.toHaveBeenCalled();
+      expect(replaceBrowserLocation).not.toHaveBeenCalled();
     }
   );
 });

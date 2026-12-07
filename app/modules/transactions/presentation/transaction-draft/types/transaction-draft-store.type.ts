@@ -8,4 +8,14 @@ import type { TransactionDraftActions } from '../contracts/transaction-draft-act
  * @remarks
  * Acceso: público mediante exportación del módulo.
  */
-export type TransactionDraftStore = TransactionDraftState & TransactionDraftActions;
+export type TransactionDraftStore = TransactionDraftState &
+  TransactionDraftActions & {
+    /**
+     * Indica que una cancelación ha iniciado la salida del flujo.
+     * @remarks
+     * Tipo: `boolean`.
+     * Acceso: público por contrato.
+     * Mutabilidad: solo lectura; se actualiza mediante el store durante la navegación.
+     */
+    readonly isLeaving: boolean;
+  };

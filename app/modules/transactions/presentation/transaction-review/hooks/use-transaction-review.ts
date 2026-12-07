@@ -1,11 +1,13 @@
 'use client';
-import { useContext } from 'react';
 import { APPLICATION_ROUTES } from '@config/navigation/application-routes.constant';
-import { TransactionDraftContext } from '../../transaction-draft/context/transaction-draft.context';
+import { useCancelTransactionDraft } from '../../transaction-draft/navigation/use-cancel-transaction-draft';
 import { useRouter } from 'next/navigation';
 import type { ContactsGateway } from '@modules/contacts/application/ports/contacts-gateway.interface';
 import { useFavoriteContacts } from '@modules/contacts/presentation/favorite-contacts/hooks/use-favorite-contacts';
-import { useTransactionDraftStore } from '../../transaction-draft/hooks/use-transaction-draft-store';
+import {
+  useTransactionDraftContext,
+  useTransactionDraftStore,
+} from '../../transaction-draft/hooks/use-transaction-draft-store';
 import { selectTransactionDraft } from '../../transaction-draft/selectors/select-transaction-draft';
 import { selectTransactionDraftStatus } from '../../transaction-draft/selectors/select-transaction-draft-status';
 import type { TransactionReviewController } from '../contracts/transaction-review-controller.interface';
@@ -27,8 +29,9 @@ export function useTransactionReview(
   const router = useRouter();
   const draft = useTransactionDraftStore(selectTransactionDraft);
   const status = useTransactionDraftStore(selectTransactionDraftStatus);
-  const store = useContext(TransactionDraftContext);
-  const query = useFavoriteContacts(gateway);
+  const store = useTransactionDraftContext();
+  const cancelDraft = useCancelTransactionDraft();
+  const query = useFavoriteContacts(gateway, status === 'draft');
   /** @returns Estado derivado de los recursos actuales. */
   function resolveState(): TransactionReviewState {
     if (status === 'empty' || draft === null) return { status: 'empty' };
@@ -39,19 +42,18 @@ export function useTransactionReview(
   }
   /** Regresa a la edición. */
   function edit(): void {
-    if (store?.getState().status === 'draft') router.replace(APPLICATION_ROUTES.newTransaction);
+    const current = store.getState();
+    if (current.status === 'draft' && !current.isLeaving)
+      router.replace(APPLICATION_ROUTES.newTransaction);
   }
   /** Cancela únicamente un borrador editable. */
   function cancel(): void {
-    const current = store?.getState();
-    if (current?.status === 'draft') {
-      current.clearDraft();
-      router.replace(APPLICATION_ROUTES.home);
-    }
+    if (store.getState().status === 'draft') cancelDraft();
   }
   /** Reintenta la consulta remota. */
   function retry(): void {
-    if (store?.getState().status === 'draft' && query.isError && !query.isFetching) {
+    const current = store.getState();
+    if (current.status === 'draft' && !current.isLeaving && query.isError && !query.isFetching) {
       void query.refetch();
     }
   }
