@@ -2,7 +2,7 @@ import Joi from 'joi';
 
 import type { ContactResponse } from '../contracts/contact-response.interface';
 import type { FavoriteContactsResponse } from '../contracts/favorite-contacts-response.interface';
-import { CONTACT_SUMMARY_RULES } from './contact-summary-rules.constant';
+import { CONTACT_RESPONSE_SCHEMA, CONTACT_RESPONSE_META_SCHEMA } from './contact-response.schema';
 
 /**
  * Define el esquema de validación de un contacto
@@ -19,11 +19,9 @@ import { CONTACT_SUMMARY_RULES } from './contact-summary-rules.constant';
  *
  * Exige que el contacto esté marcado como favorito.
  */
-const FAVORITE_CONTACT_SCHEMA: Joi.ObjectSchema<ContactResponse> = Joi.object<ContactResponse>({
-  ...CONTACT_SUMMARY_RULES,
-  userId: Joi.string().trim().min(1).required(),
+const FAVORITE_CONTACT_SCHEMA: Joi.ObjectSchema<ContactResponse> = CONTACT_RESPONSE_SCHEMA.keys({
   favorite: Joi.boolean().valid(true).required(),
-}).unknown(false);
+});
 
 /**
  * Define el esquema de validación del listado
@@ -60,11 +58,7 @@ export const FAVORITE_CONTACTS_SCHEMA: Joi.ArraySchema = Joi.array()
 export const FAVORITE_CONTACTS_RESPONSE_SCHEMA: Joi.ObjectSchema<FavoriteContactsResponse> =
   Joi.object<FavoriteContactsResponse>({
     data: FAVORITE_CONTACTS_SCHEMA,
-    meta: Joi.object({
-      requestId: Joi.string().trim().min(1).required(),
-    })
-      .required()
-      .unknown(false),
+    meta: CONTACT_RESPONSE_META_SCHEMA,
   })
     .required()
     .unknown(false)

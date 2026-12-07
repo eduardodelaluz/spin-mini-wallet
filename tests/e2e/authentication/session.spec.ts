@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { chromium, expect, test } from '@playwright/test';
 import { getSessionCookieName } from '@shared/presentation/http/security/get-session-cookie-name';
 
 test.describe('Gestión de sesión', (): void => {
@@ -79,7 +79,9 @@ test.describe('Gestión de sesión', (): void => {
 
     await page.getByRole('button', { name: 'Cerrar sesión' }).click();
 
-    await expect(page.getByRole('alert')).toContainText('No fue posible cerrar la sesión');
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'No fue posible cerrar la sesión' })
+    ).toBeVisible();
     await expect(page).toHaveURL(/\/home$/);
     await page.reload();
     await expect(page.getByText('$5,000.00', { exact: true })).toBeVisible();
@@ -108,6 +110,60 @@ test.describe('Gestión de sesión', (): void => {
     });
     await redirect;
     await expect(privateHeading).toHaveCount(0);
+  });
+
+  test('C26: revalida la sesión al volver con BFCache habilitado', async ({ baseURL }, info) => {
+    const browser = await chromium.launch({ ignoreDefaultArgs: ['--disable-back-forward-cache'] });
+    try {
+      const context = await browser.newContext(baseURL ? { baseURL } : {});
+      const page = await context.newPage();
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Page.enable');
+      const reasons = new Set<string>();
+      cdp.on('Page.backForwardCacheNotUsed', ({ notRestoredExplanations }) => {
+        for (const explanation of notRestoredExplanations) reasons.add(explanation.reason);
+      });
+      let restored = false;
+      let exposedPrivatePage = false;
+      page.on('console', (message) => {
+        if (message.text() === 'cert-bfcache-hidden') restored = true;
+        if (message.text() === 'cert-bfcache-visible') {
+          restored = true;
+          exposedPrivatePage = true;
+        }
+      });
+      await page.addInitScript(() => {
+        window.addEventListener('pageshow', (event) => {
+          if (event.persisted) {
+            const privateContent = document.querySelector('main');
+            console.debug(
+              privateContent?.getClientRects().length
+                ? 'cert-bfcache-visible'
+                : 'cert-bfcache-hidden'
+            );
+          }
+        });
+      });
+
+      await page.goto('/login');
+      await page.getByRole('textbox').fill('eduardo@example.com');
+      await page.getByRole('button', { name: 'Continuar' }).click();
+      const privateHeading = page.getByRole('heading', { name: 'Hola, Eduardo de la Luz' });
+      await expect(privateHeading).toBeVisible();
+      await page.goto('/api/v1/health');
+      await context.clearCookies();
+      await page.goBack({ waitUntil: 'commit' });
+
+      await expect(page).toHaveURL(/\/login$/);
+      await expect(privateHeading).toHaveCount(0);
+      expect(exposedPrivatePage).toBe(false);
+      await info.attach('bfcache', {
+        contentType: 'application/json',
+        body: JSON.stringify({ restored, reasons: [...reasons] }),
+      });
+    } finally {
+      await browser.close();
+    }
   });
 
   test('debe rechazar una cookie con un JWT manipulado', async ({

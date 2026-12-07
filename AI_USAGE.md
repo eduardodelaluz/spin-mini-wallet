@@ -297,3 +297,28 @@ obligatorio dentro de la lista. Se conservó la validación de los
 elementos presentes y la unicidad de sus identificadores.
 
 Pasaron las pruebas del gateway, la suite completa y TypeScript.
+
+## Fase 7.8 · Certificación integral
+
+El usuario aprobó certificar los 26 escenarios del paquete con fixtures
+aislados, mantener la confirmación deshabilitada y limitar los cambios
+productivos a defectos reproducibles. Codex contrastó la propuesta con
+el repositorio y reutilizó las suites vigentes de sesión, Home, revisión,
+store y BFF.
+
+Se aceptó el recorrido E2E del paquete y se adaptó a los selectores y
+fixtures existentes. Se sustituyó el recorrido duplicado de Home por
+la prueba de certificación con teclado y comparación del agregado.
+Se descartó usar los supuestos de rutas y credenciales del candidato.
+
+Las pruebas reprodujeron el rechazo de una búsqueda vacía en el
+repositorio de contactos. Se corrigieron ese caso y la interpretación
+del sobre del BFF en el gateway de registro. Se conservaron las
+reglas estrictas de validación y la firma `validateDto(schema, data)`.
+
+Pasaron 671 pruebas unitarias, 18 de integración, 29 de API, 43 E2E
+en escritorio, 43 E2E en móvil y 14 del catálogo. Cada recorrido
+certificado registró cero POST financieros y dos agregados intactos.
+La auditoría informó cinco hallazgos moderados. La cobertura global
+real no alcanzó los umbrales. El informe registra el bloqueo y la
+limitación de BFCache nativa.

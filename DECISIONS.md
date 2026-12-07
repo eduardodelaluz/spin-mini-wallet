@@ -1365,3 +1365,61 @@ operaciones pendientes, sin solicitudes POST a
 
 Registrar resultados reales antes de cambiar el estado
 a aceptado.
+
+## ADR031: Certificación integral previa a la ejecución de transferencias
+
+### Estado
+
+Implementado en la fase 7.8. Certificación bloqueada por cobertura global.
+
+### Contexto
+
+El flujo de autenticación, consulta de saldo, captura,
+revisión y navegación debe acreditarse antes de habilitar
+la ejecución de operaciones financieras.
+
+### Decisión
+
+Certificar el flujo mediante pruebas unitarias, de
+integración y E2E con datos sintéticos aislados.
+Conservar los umbrales de calidad y verificar seguridad,
+accesibilidad, navegación y comportamiento responsive.
+
+Comprobar que el flujo no emite solicitudes POST a
+`/api/v1/transactions` y que el agregado de wallet no cambia.
+
+Corregir únicamente defectos reproducibles y mantener
+la confirmación deshabilitada.
+
+### Justificación
+
+Una base verificable reduce regresiones al incorporar
+idempotencia, ejecución y reconciliación en la fase 8.
+
+El aislamiento evita alterar datos de desarrollo y
+permite reproducir los escenarios de prueba.
+
+### Limitaciones
+
+JSON Server no reproduce garantías transaccionales de
+producción. Las pruebas automatizadas de accesibilidad
+no equivalen a una auditoría completa de WCAG.
+
+La recuperación de operaciones inciertas queda fuera
+del alcance de esta fase.
+
+### Verificación
+
+Pasaron 671 pruebas unitarias, 18 de integración y 29 de API.
+Chromium aprobó 43 casos en escritorio y 43 en móvil.
+El recorrido por teclado registró cero solicitudes POST a
+`/api/v1/transactions` y conservó intactos los dos agregados
+de wallet de la semilla en cada ejecución.
+
+La cobertura focalizada cumplió los umbrales. La medición de
+todo `app` quedó por debajo de los umbrales globales y de dominio.
+La restauración BFCache nativa no se reprodujo. La prueba con
+eventos simulados verificó el ocultamiento y la revalidación.
+
+El [informe de certificación](docs/testing/transaction-flow-certification.md)
+documenta los 26 escenarios, los resultados y los criterios pendientes.

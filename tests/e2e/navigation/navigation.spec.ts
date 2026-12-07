@@ -11,6 +11,12 @@ test.describe('Navegación principal', (): void => {
     await page.goto('/home');
 
     await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', {
+        name: /saldo disponible|nueva transferencia|revisa tu transferencia/i,
+      })
+    ).toHaveCount(0);
   });
 
   test('debe proteger Nueva transferencia cuando no existe sesión', async ({
@@ -19,12 +25,24 @@ test.describe('Navegación principal', (): void => {
     await page.goto('/transactions/new');
 
     await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', {
+        name: /saldo disponible|nueva transferencia|revisa tu transferencia/i,
+      })
+    ).toHaveCount(0);
   });
 
   test('debe proteger la revisión de transferencias cuando no existe sesión', async ({ page }) => {
     await page.goto('/transactions/review');
 
     await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', {
+        name: /saldo disponible|nueva transferencia|revisa tu transferencia/i,
+      })
+    ).toHaveCount(0);
   });
 
   test('debe permitir acceder directamente a Login', async ({ page }): Promise<void> => {

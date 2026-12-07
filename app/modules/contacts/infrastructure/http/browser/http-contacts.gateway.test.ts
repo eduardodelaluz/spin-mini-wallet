@@ -130,7 +130,7 @@ describe('HttpContactsGateway', (): void => {
     };
 
     vi.mocked(httpClient.post).mockResolvedValue({
-      data: contact,
+      data: { data: favorite, meta },
       status: 201,
       correlationId: 'correlation-002',
       attempts: 1,
@@ -159,6 +159,6 @@ describe('HttpContactsGateway', (): void => {
         reference: 'mock-001',
         favorite: true,
       })
-    ).rejects.toThrow();
+    ).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
   });
 });

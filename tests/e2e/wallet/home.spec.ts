@@ -1,27 +1,5 @@
 import { expect, Locator, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
-
-/**
- * Establece una sesión utilizando el usuario
- * principal de los datos demostrativos.
- *
- * @param page - Página administrada por Playwright.
- * @param identifier - Correo del usuario del fixture.
- */
-async function authenticate(page: Page, identifier = 'eduardo@example.com'): Promise<void> {
-  await page.goto('/login');
-  await page
-    .getByRole('textbox', {
-      name: 'Correo electrónico o teléfono',
-    })
-    .fill(identifier);
-  await page
-    .getByRole('button', {
-      name: 'Continuar',
-    })
-    .click();
-  await expect(page).toHaveURL(/\/home$/);
-}
+import { authenticate } from '../helpers/authenticate';
 
 test.describe('Home y Wallet', (): void => {
   test('debe mostrar el nombre del usuario autenticado', async ({ page }): Promise<void> => {
@@ -82,56 +60,6 @@ test.describe('Home y Wallet', (): void => {
     await expect(favorites.getByRole('radio', { name: /María López/ })).toBeVisible();
   });
 
-  test('debe revisar, editar y cancelar sin ejecutar una transferencia', async ({ page }) => {
-    const transferPosts: string[] = [];
-    page.on('request', (request) => {
-      if (
-        request.method() === 'POST' &&
-        new URL(request.url()).pathname === '/api/v1/transactions'
-      ) {
-        transferPosts.push(request.url());
-      }
-    });
-
-    await authenticate(page);
-    await page.getByRole('link', { name: 'Nueva transacción' }).click();
-
-    const amount = page.getByLabel('Importe en pesos mexicanos');
-    const recipient = page.getByRole('radio', { name: /Ana Martínez/ });
-    await amount.fill('350.00');
-    await recipient.check();
-    await page.getByRole('button', { name: 'Continuar' }).click();
-
-    await expect(page).toHaveURL(/\/transactions\/review$/);
-    const review = page.getByRole('region', { name: 'Revisa tu transferencia' });
-    await expect(review.getByText('Ana Martínez', { exact: true })).toBeVisible();
-    await expect(review.getByText('mock-001', { exact: true })).toBeVisible();
-    await expect(review.getByText('$350.00', { exact: true })).toBeVisible();
-    await expect(review.getByText('$5,000.00', { exact: true })).toBeVisible();
-    await expect(review.getByText('$4,650.00', { exact: true })).toBeVisible();
-    await expect(review.getByRole('button', { name: 'Confirmar transferencia' })).toBeDisabled();
-
-    await page.getByRole('button', { name: 'Editar transferencia' }).click();
-    await expect(page).toHaveURL(/\/transactions\/new$/);
-    await expect(amount).toHaveValue('350.00');
-    await expect(recipient).toBeChecked();
-
-    await page.getByRole('button', { name: 'Continuar' }).click();
-    await page.getByRole('button', { name: 'Cancelar transferencia' }).click();
-    await expect(page).toHaveURL(/\/home$/);
-
-    await expect(page.getByText('$5,000.00', { exact: true })).toBeVisible();
-    await page.goBack();
-    await expect(page).toHaveURL(/\/transactions\/new$/);
-    await expect(amount).toHaveValue('');
-    await expect(recipient).not.toBeChecked();
-
-    await page.goForward();
-    await expect(page).toHaveURL(/\/home$/);
-    await expect(page.getByText('$5,000.00', { exact: true })).toBeVisible();
-    expect(transferPosts).toEqual([]);
-  });
-
   test('debe reemplazar el acceso directo a revisión vacía por captura', async ({ page }) => {
     await authenticate(page);
     await page.goto('/transactions/review');
@@ -160,10 +88,11 @@ test.describe('Home y Wallet', (): void => {
   test('debe limpiar la captura al cancelar un borrador editado', async ({ page }) => {
     await authenticate(page);
     await page.getByRole('link', { name: 'Nueva transacción' }).click();
-    await page.getByLabel('Importe en pesos mexicanos').fill('350');
+    await page.getByLabel('Importe en pesos mexicanos').fill('350.00');
     await page.getByRole('radio', { name: /Ana Martínez/ }).check();
     await page.getByRole('button', { name: 'Continuar' }).click();
     await page.getByRole('button', { name: 'Editar transferencia' }).click();
+    await expect(page).toHaveURL(/\/transactions\/new$/);
     await expect(page.getByLabel('Importe en pesos mexicanos')).toHaveValue('350.00');
 
     await page.getByRole('button', { name: 'Cancelar transferencia' }).click();

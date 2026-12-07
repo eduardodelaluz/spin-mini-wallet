@@ -29,6 +29,8 @@ test.describe('Autenticación', (): void => {
         exact: true,
       })
     ).toBeVisible();
+    const session = await page.request.get('/api/v1/auth/session');
+    expect(session.status()).toBe(401);
   });
 
   test('debe rechazar un formato inválido', async ({ page }): Promise<void> => {
@@ -43,6 +45,8 @@ test.describe('Autenticación', (): void => {
     await expect(
       page.getByText('Ingresa un correo electrónico válido o un teléfono de 10 dígitos.')
     ).toBeVisible();
+    const session = await page.request.get('/api/v1/auth/session');
+    expect(session.status()).toBe(401);
   });
 
   test('debe autenticar mediante correo electrónico', async ({ page }): Promise<void> => {
@@ -87,5 +91,7 @@ test.describe('Autenticación', (): void => {
         .filter({ hasText: 'No fue posible iniciar sesión. Intenta nuevamente.' })
     ).toBeVisible();
     await expect(page).toHaveURL(/\/login$/);
+    const session = await page.request.get('/api/v1/auth/session');
+    expect(session.status()).toBe(401);
   });
 });

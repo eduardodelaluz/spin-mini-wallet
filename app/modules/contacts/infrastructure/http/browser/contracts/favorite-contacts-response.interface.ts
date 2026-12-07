@@ -1,6 +1,22 @@
 import type { ContactResponse } from './contact-response.interface';
 
 /**
+ * Metadatos del BFF compartidos por las operaciones de contactos.
+ * @remarks
+ * Acceso: público por exportación del módulo.
+ */
+export interface ContactResponseMeta {
+  /**
+   * Identificador de seguimiento de la solicitud.
+   * @remarks
+   * Tipo: `string`.
+   * Acceso: público por contrato.
+   * Mutabilidad: solo lectura (`readonly`).
+   */
+  readonly requestId: string;
+}
+
+/**
  * Representa la respuesta HTTP del BFF
  * para la consulta de contactos favoritos.
  *
@@ -28,23 +44,11 @@ export interface FavoriteContactsResponse {
    * Metadatos asociados a la respuesta HTTP.
    *
    * @remarks
-   * Tipo: `{ readonly requestId: string; }`.
+   * Tipo: `ContactResponseMeta`.
    *
    * Acceso: público por contrato.
    *
    * Mutabilidad: solo lectura (`readonly`).
    */
-  readonly meta: {
-    /**
-     * Identificador de seguimiento de la solicitud.
-     *
-     * @remarks
-     * Tipo: `string`.
-     *
-     * Acceso: público por contrato.
-     *
-     * Mutabilidad: solo lectura (`readonly`).
-     */
-    readonly requestId: string;
-  };
+  readonly meta: ContactResponseMeta;
 }

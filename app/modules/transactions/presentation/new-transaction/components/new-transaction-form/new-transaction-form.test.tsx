@@ -12,6 +12,11 @@ const { push, replace } = vi.hoisted(() => ({
   replace: vi.fn(),
 }));
 
+const { replaceBrowserLocation } = vi.hoisted(() => ({ replaceBrowserLocation: vi.fn() }));
+vi.mock('@shared/presentation/utilities/replace-browser-location', () => ({
+  replaceBrowserLocation,
+}));
+
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
     push,
@@ -110,6 +115,8 @@ describe('NewTransactionForm', (): void => {
 
   it.each([
     ['0', 'El importe debe ser mayor que cero.'],
+    ['-100', 'Ingresa un importe válido con máximo dos decimales.'],
+    ['1.234', 'Ingresa un importe válido con máximo dos decimales.'],
     ['6000', 'El importe supera tu saldo disponible.'],
   ])('debe rechazar el importe %s', async (amount: string, message: string): Promise<void> => {
     const user: UserEvent = userEvent.setup();
@@ -172,6 +179,7 @@ describe('NewTransactionForm', (): void => {
       })
     );
 
-    expect(replace).toHaveBeenCalledWith('/home');
+    expect(replaceBrowserLocation).toHaveBeenCalledExactlyOnceWith('/home');
+    expect(replace).not.toHaveBeenCalled();
   });
 });

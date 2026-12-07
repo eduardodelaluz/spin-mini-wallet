@@ -165,7 +165,7 @@ export class HttpContactRepository implements ContactRepository {
         params,
       });
       const contacts: ContactDto[] = validateDto<ContactDto[]>(
-        Joi.array<ContactDto[]>().items(CONTACT_SCHEMA).required(),
+        Joi.array<ContactDto[]>().items(CONTACT_SCHEMA.optional()).required(),
         response.data
       );
 
