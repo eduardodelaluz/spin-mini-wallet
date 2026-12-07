@@ -21,6 +21,12 @@ test.describe('Navegación principal', (): void => {
     await expect(page).toHaveURL(/\/login$/);
   });
 
+  test('debe proteger la revisión de transferencias cuando no existe sesión', async ({ page }) => {
+    await page.goto('/transactions/review');
+
+    await expect(page).toHaveURL(/\/login$/);
+  });
+
   test('debe permitir acceder directamente a Login', async ({ page }): Promise<void> => {
     await page.goto('/login');
 

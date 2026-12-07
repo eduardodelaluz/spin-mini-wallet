@@ -1,7 +1,13 @@
 import type { Metadata } from 'next';
 import type { ReactElement } from 'react';
 
-import { TransactionReviewPreview } from '@modules/transactions/presentation/new-transaction/components/transaction-review-preview/transaction-review-preview';
+import { redirect } from 'next/navigation';
+
+import { TransactionReviewScreen } from '@composition/transactions/transaction-review-screen';
+import { getPageSession } from '@composition/security/get-page-session';
+import { getWalletUseCase } from '@composition/use-cases/get-wallet-use-case';
+import { APPLICATION_ROUTES } from '@config/navigation/application-routes.constant';
+import { Alert } from '@shared/presentation/design-system/components/alert/alert';
 
 /**
  * Metadatos de la página de revisión.
@@ -10,6 +16,7 @@ import { TransactionReviewPreview } from '@modules/transactions/presentation/new
  * Tipo: `Metadata`.
  *
  * Acceso: público mediante exportación del módulo.
+ * Mutabilidad: referencia constante.
  */
 export const metadata: Metadata = {
   title: 'Revisar transferencia',
@@ -20,20 +27,40 @@ export const metadata: Metadata = {
 };
 
 /**
- * Presenta la revisión preliminar
- * de una transferencia.
+ * Presenta la revisión con el saldo de la sesión verificada.
  *
  * @remarks
  * Acceso: público mediante exportación del módulo.
  *
  * @returns Página de revisión.
  */
-export default function TransactionReviewPage(): ReactElement {
-  return (
-    <section className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      <h1 className="text-2xl font-bold">Revisa tu transferencia</h1>
+export default async function TransactionReviewPage(): Promise<ReactElement> {
+  const session = await getPageSession();
 
-      <TransactionReviewPreview />
+  if (!session) {
+    redirect(APPLICATION_ROUTES.login);
+  }
+
+  const walletResult = await getWalletUseCase().execute(session.userId);
+
+  if (!walletResult.ok) {
+    return (
+      <Alert variant="danger" title="Saldo no disponible">
+        No fue posible consultar tu saldo. Intenta nuevamente desde el inicio.
+      </Alert>
+    );
+  }
+
+  return (
+    <section
+      aria-labelledby="transaction-review-title"
+      className="mx-auto flex w-full max-w-2xl flex-col gap-6"
+    >
+      <h1 id="transaction-review-title" className="text-2xl font-bold">
+        Revisa tu transferencia
+      </h1>
+
+      <TransactionReviewScreen balanceInCents={walletResult.value.balance.cents} />
     </section>
   );
 }

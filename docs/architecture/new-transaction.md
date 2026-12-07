@@ -93,7 +93,7 @@ financiera en almacenamiento persistente.
 
 ## Limitaciones
 
-La pantalla de revisión es transitoria.
+La [pantalla de revisión](transaction-review.md) presenta el resumen del borrador.
 
 La confirmación y reconciliación de
 operaciones se implementarán en la fase 8.

@@ -82,6 +82,62 @@ test.describe('Home y Wallet', (): void => {
     await expect(favorites.getByRole('radio', { name: /María López/ })).toBeVisible();
   });
 
+  test('debe revisar, editar y cancelar sin ejecutar una transferencia', async ({ page }) => {
+    const transferPosts: string[] = [];
+    page.on('request', (request) => {
+      if (
+        request.method() === 'POST' &&
+        new URL(request.url()).pathname === '/api/v1/transactions'
+      ) {
+        transferPosts.push(request.url());
+      }
+    });
+
+    await authenticate(page);
+    await page.getByRole('link', { name: 'Nueva transacción' }).click();
+
+    const amount = page.getByLabel('Importe en pesos mexicanos');
+    const recipient = page.getByRole('radio', { name: /Ana Martínez/ });
+    await amount.fill('350.00');
+    await recipient.check();
+    await page.getByRole('button', { name: 'Continuar' }).click();
+
+    await expect(page).toHaveURL(/\/transactions\/review$/);
+    const review = page.getByRole('region', { name: 'Revisa tu transferencia' });
+    await expect(review.getByText('Ana Martínez', { exact: true })).toBeVisible();
+    await expect(review.getByText('mock-001', { exact: true })).toBeVisible();
+    await expect(review.getByText('$350.00', { exact: true })).toBeVisible();
+    await expect(review.getByText('$5,000.00', { exact: true })).toBeVisible();
+    await expect(review.getByText('$4,650.00', { exact: true })).toBeVisible();
+    await expect(review.getByRole('button', { name: 'Confirmar transferencia' })).toBeDisabled();
+
+    await page.getByRole('button', { name: 'Editar transferencia' }).click();
+    await expect(page).toHaveURL(/\/transactions\/new$/);
+    await expect(amount).toHaveValue('350.00');
+    await expect(recipient).toBeChecked();
+
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await page.getByRole('button', { name: 'Cancelar transferencia' }).click();
+    await expect(page).toHaveURL(/\/home$/);
+
+    await page.goto('/transactions/review');
+    await expect(page.getByText('No existe una transferencia para revisar')).toBeVisible();
+    expect(transferPosts).toEqual([]);
+  });
+
+  test('debe revisar con el saldo y los contactos de la sesión activa', async ({ page }) => {
+    await authenticate(page, 'araceli@example.com');
+    await page.getByRole('link', { name: 'Nueva transacción' }).click();
+    await page.getByLabel('Importe en pesos mexicanos').fill('350.00');
+    await page.getByRole('radio', { name: /Sandra Chávez/ }).check();
+    await page.getByRole('button', { name: 'Continuar' }).click();
+
+    const review = page.getByRole('region', { name: 'Revisa tu transferencia' });
+    await expect(review.getByText('Sandra Chávez', { exact: true })).toBeVisible();
+    await expect(review.getByText('$2,500.00', { exact: true })).toBeVisible();
+    await expect(review.getByText('$2,150.00', { exact: true })).toBeVisible();
+  });
+
   test('no debe generar desplazamiento horizontal', async ({ page }): Promise<void> => {
     await authenticate(page);
 
