@@ -10,7 +10,7 @@ import { validatePropertyMutability } from './documentation/validate-property-mu
  * @type {string}
  * @constant
  */
-const SOURCE_DIRECTORY = 'src';
+const SOURCE_DIRECTORY = 'app';
 
 /**
  * Extensiones de archivo que serán analizadas.

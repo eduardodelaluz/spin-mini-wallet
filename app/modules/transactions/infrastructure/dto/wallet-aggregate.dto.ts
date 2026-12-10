@@ -1,3 +1,4 @@
+import type { ConfirmationReservationDto } from './confirmation-reservation.dto';
 import type { TransactionDto } from './transaction.dto';
 import type { IdempotencyRecordDto } from './idempotency-record.dto';
 
@@ -75,4 +76,13 @@ export interface WalletAggregateDto {
    * - Mutabilidad: solo lectura.
    */
   readonly idempotencyRecords: ReadonlyArray<IdempotencyRecordDto>;
+
+  /**
+   * Reserva de confirmación vigente. Los agregados anteriores pueden omitirla.
+   *
+   * @remarks
+   * Tipo: `ConfirmationReservationDto | null`. Acceso: público por contrato.
+   * Mutabilidad: solo lectura.
+   */
+  readonly confirmationReservation?: ConfirmationReservationDto | null;
 }

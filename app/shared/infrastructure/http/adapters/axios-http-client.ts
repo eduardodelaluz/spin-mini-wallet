@@ -201,6 +201,14 @@ export class AxiosHttpClient implements HttpClient {
       );
     }
 
+    if (options.sessionContext !== undefined && !validIdentifier.test(options.sessionContext)) {
+      throw new HttpError(
+        'HTTP_INVALID_REQUEST',
+        'El contexto de sesión no es válido.',
+        correlationId
+      );
+    }
+
     this.validateTimeout(options.timeoutMs, correlationId);
   }
 
@@ -286,6 +294,9 @@ export class AxiosHttpClient implements HttpClient {
       method,
       url: path,
       data: body,
+      ...(options.sessionContext === undefined
+        ? {}
+        : { headers: { 'X-Session-Context': options.sessionContext } }),
       signal,
       timeout: Math.max(
         1,

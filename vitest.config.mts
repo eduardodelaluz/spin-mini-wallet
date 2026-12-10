@@ -29,7 +29,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
-      include: ['src/**/*.{ts,tsx}'],
+      include: ['app/**/*.{ts,tsx}'],
       exclude: [
         '**/*.test.ts',
         '**/*.test.tsx',

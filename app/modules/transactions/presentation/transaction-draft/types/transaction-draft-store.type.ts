@@ -18,4 +18,12 @@ export type TransactionDraftStore = TransactionDraftState &
      * Mutabilidad: solo lectura; se actualiza mediante el store durante la navegación.
      */
     readonly isLeaving: boolean;
+
+    /**
+     * Comprobante confirmado en el flujo actual.
+     *
+     * @remarks
+     * Tipo: `string | null`. Acceso: público por contrato. Mutabilidad: solo lectura; se actualiza mediante el store.
+     */
+    readonly confirmedTransactionId: string | null;
   };

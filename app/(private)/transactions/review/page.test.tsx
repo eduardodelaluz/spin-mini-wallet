@@ -13,6 +13,9 @@ const { execute, redirect } = vi.hoisted(() => ({
   }),
 }));
 
+vi.mock('@composition/transactions/get-confirmation-availability', () => ({
+  getConfirmationAvailability: vi.fn().mockResolvedValue({ status: 'available' }),
+}));
 vi.mock('@composition/security/get-page-session', () => ({ getPageSession: vi.fn() }));
 vi.mock('@composition/use-cases/get-wallet-use-case', () => ({
   getWalletUseCase: () => ({ execute }),

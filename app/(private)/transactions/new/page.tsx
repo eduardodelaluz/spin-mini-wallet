@@ -5,6 +5,8 @@ import { getWalletUseCase } from '@composition/use-cases/get-wallet-use-case';
 import { Alert } from '@shared/presentation/design-system/components/alert/alert';
 import { NewTransactionScreen } from '@composition/transactions/new-transaction-screen';
 import type { Session } from '@modules/authentication/application/session/contracts/session.interface';
+import { getConfirmationAvailability } from '@composition/transactions/get-confirmation-availability';
+import { ConfirmationAvailabilityNotice } from '@composition/transactions/confirmation-availability-notice';
 import { getPageSession } from '@composition/security/get-page-session';
 import { redirect } from 'next/navigation';
 import { APPLICATION_ROUTES } from '@config/navigation/application-routes.constant';
@@ -72,6 +74,11 @@ export default async function NewTransactionPage(): Promise<ReactElement> {
         No fue posible consultar tu saldo. Intenta nuevamente desde el inicio.
       </Alert>
     );
+  }
+
+  const availability = await getConfirmationAvailability(session.userId);
+  if (availability.status !== 'available') {
+    return <ConfirmationAvailabilityNotice availability={availability} />;
   }
 
   return (

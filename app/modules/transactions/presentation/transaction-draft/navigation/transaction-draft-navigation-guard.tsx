@@ -25,7 +25,8 @@ export function TransactionDraftNavigationGuard({ children }: LayoutProps): Reac
   const store = useTransactionDraftContext();
   const status = useTransactionDraftStore(selectTransactionDraftStatus);
   const isLeaving = useTransactionDraftStore((state) => state.isLeaving);
-  const destination = resolveDraftNavigation(pathname, status);
+  const confirmedId = useTransactionDraftStore((state) => state.confirmedTransactionId);
+  const destination = confirmedId === null ? resolveDraftNavigation(pathname, status) : null;
 
   const requestedDestination = useRef<string | null>(null);
 
@@ -39,6 +40,7 @@ export function TransactionDraftNavigationGuard({ children }: LayoutProps): Reac
     if (
       destination !== requestedDestination.current &&
       !current.isLeaving &&
+      current.confirmedTransactionId === null &&
       destination === resolveDraftNavigation(pathname, current.status)
     ) {
       requestedDestination.current = destination;

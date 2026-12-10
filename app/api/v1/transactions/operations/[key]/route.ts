@@ -21,9 +21,13 @@ export async function GET(
   request: NextRequest,
   routeContext: DynamicRouteContext<{
     /**
+     * Clave de idempotencia de la operación consultada.
      *
+     * @remarks
+     * Tipo: `string`. Acceso: público por contrato.
+     * Mutabilidad: solo lectura.
      */
-    key: string;
+    readonly key: string;
   }>
 ): Promise<NextResponse<unknown>> {
   return withAuthenticatedHandler(

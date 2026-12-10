@@ -42,8 +42,9 @@ export interface TransactionDraftActions {
   /**
    * Limpia el borrador después de confirmar
    * el éxito de la operación.
+   * @param transactionId - Comprobante validado cuando está disponible.
    */
-  completeSubmission(): void;
+  completeSubmission(transactionId?: string): void;
 
   /**
    * Descarta un borrador editable.

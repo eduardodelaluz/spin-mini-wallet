@@ -1,5 +1,6 @@
 import axios from 'axios';
 
+import { parseProblemDetails } from '@shared/presentation/http/validation/parse-problem-details';
 import { HttpError } from './http-error';
 import type { HttpErrorCode } from './http-error-code.type';
 import { TRANSPORT_ERROR_CODES } from '@shared/infrastructure/http/errors/transport-error-codes.constant';
@@ -122,13 +123,27 @@ export function normalizeAxiosError(error: unknown, correlationId: string): Http
   if (axios.isAxiosError(error) && error.response) {
     const status = error.response.status;
     const code: HttpErrorCode = resolveStatusCode(status);
+    const contentType = error.response.headers['content-type'];
+    const problem =
+      typeof contentType === 'string' &&
+      contentType.split(';')[0]?.trim() === 'application/problem+json'
+        ? parseProblemDetails(error.response.data)
+        : null;
+    const problemCode =
+      problem &&
+      problem.status === status &&
+      problem.type ===
+        `urn:spin-mini-wallet:problem:${problem.code.toLowerCase().replaceAll('_', '-')}`
+        ? problem.code
+        : null;
 
     return new HttpError(
       code,
       ERROR_MESSAGES[code],
       correlationId,
       status,
-      parseRetryAfter(error.response.headers['retry-after'])
+      parseRetryAfter(error.response.headers['retry-after']),
+      problemCode
     );
   }
 

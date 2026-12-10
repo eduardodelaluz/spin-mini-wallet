@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server';
 
+import { assertSessionContext } from '@shared/presentation/http/security/assert-session-context';
 import { withAuthenticatedHandler } from '@composition/http/with-authenticated-handler';
 import { getUserUseCase } from '@composition/use-cases/get-user-use-case';
 import { createSuccessResponse } from '@shared/presentation/http/responses/create-success-response';
@@ -15,7 +16,10 @@ import type { OperationError } from '@shared/application/types/operation-error.t
  * del usuario asociado con la sesión.
  */
 export const GET = withAuthenticatedHandler(
-  async (_request: NextRequest, context: RequestContext, session: Session) => {
+  async (request: NextRequest, context: RequestContext, session: Session) => {
+    if (request.headers.has('X-Session-Context')) {
+      assertSessionContext(request, session.id);
+    }
     const result: Result<User, OperationError> = await getUserUseCase().execute(session.userId);
 
     if (!result.ok) {

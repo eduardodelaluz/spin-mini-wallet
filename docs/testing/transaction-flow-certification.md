@@ -115,3 +115,28 @@ En C25 se instaló el contador antes de navegar. En escritorio y móvil registr�
 - **Cobertura global.** Queda pendiente alcanzar los umbrales de `app` y de dominio. Varias rutas y raíces de composición tienen cobertura unitaria cero pese a las pruebas de navegador.
 
 Se actualizó el ADR031 y el registro de IA. **Dictamen: certificación bloqueada por cobertura global.** Los 25 escenarios obligatorios aprobaron y C26 se verificó con la limitación descrita. La confirmación financiera permanece deshabilitada.
+
+## Reevaluación y cierre de la fase 7.8
+
+**Acreditada.** Vitest ahora mide `app` de forma predeterminada. Se
+conservaron los umbrales y se incorporaron pruebas deterministas de
+dominio, repositorios, rutas de sesión, autorización y lecturas
+financieras, selección de destinatarios e historial privado.
+
+- `npm run test:coverage -- --coverage.reporter=text-summary --coverage.reporter=lcov --coverage.reportsDirectory=coverage/phase-7.8-final`
+  con integración habilitada y JSON Server aislado. Código 0,
+  754 pruebas en 110 archivos. Cobertura global de 87,02 % en líneas,
+  86,99 % en sentencias, 86,52 % en funciones y 85,26 % en ramas.
+  Dominio alcanzó 97,22 % en líneas y sentencias, 100 % en funciones
+  y 95,24 % en ramas.
+- Pasaron `format:check`, `lint`, `typecheck`,
+  `architecture:check`, `docs:check` y `build`. La validación
+  documental analizó 381 archivos.
+- `npm run security:audit` devolvió 0 con el umbral alto configurado.
+  Se registraron cinco hallazgos moderados de dependencias de desarrollo.
+- `npm run test:api:run` aprobó 29 pruebas. Playwright aprobó
+  43 pruebas en Chromium, 43 en Chromium móvil y 14 en el catálogo.
+  El recorrido C25 conservó ambos agregados y verificó cero POST
+  financieros en los dos proyectos. C26 aprobó las aserciones de
+  protección de sesión. Se conserva la limitación previa sobre la
+  reproducibilidad de una restauración BFCache nativa.

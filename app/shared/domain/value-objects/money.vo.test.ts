@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Currency } from '../types/currency.type';
 import { Money } from './money.vo';
 import { unwrapResult } from '@tests/helpers/unwrap-result';
 import type { Result } from '@shared/domain/result/result.type';
@@ -32,6 +33,13 @@ describe('Money', (): void => {
     if (!result.ok) {
       expect(result.error.code).toBe('INVALID_MONEY');
     }
+  });
+
+  it('rechaza monedas no admitidas que llegan desde un límite externo', (): void => {
+    expect(Money.create(100, 'USD' as Currency)).toMatchObject({
+      ok: false,
+      error: { code: 'CURRENCY_MISMATCH' },
+    });
   });
 
   it('debe sumar cantidades sin perder precisión', (): void => {

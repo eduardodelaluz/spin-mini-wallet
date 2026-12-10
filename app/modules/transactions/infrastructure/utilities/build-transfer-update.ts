@@ -83,6 +83,9 @@ export function buildTransferUpdate(input: BuildTransferInput): WalletUpdateDto 
 
   return {
     balanceInCents: updatedWallet.value.balance.cents,
+    ...(input.wallet.confirmationReservation
+      ? { confirmationReservation: input.wallet.confirmationReservation }
+      : {}),
     version,
     transactions: [...input.wallet.transactions, movement],
     idempotencyRecords: [

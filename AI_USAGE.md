@@ -322,3 +322,89 @@ certificado registró cero POST financieros y dos agregados intactos.
 La auditoría informó cinco hallazgos moderados. La cobertura global
 real no alcanzó los umbrales. El informe registra el bloqueo y la
 limitación de BFCache nativa.
+
+### Reevaluación de la fase 7.8
+
+El usuario amplió el alcance para acreditar 7.8 antes de implementar
+8.1. Codex corrigió el alcance de Vitest y del validador documental
+de `src` a `app`. Se aceptó cubrir las brechas con pruebas de
+comportamiento y fixtures locales. Se descartó cambiar umbrales o
+exclusiones para acreditar la fase.
+
+La corrida con integración aprobó 754 pruebas y alcanzó todos los
+umbrales globales y de dominio. También pasaron tipado, formato,
+lint, documentación, arquitectura, auditoría, compilación, 29
+pruebas de API, 43 E2E de escritorio, 43 E2E móviles y 14 del catálogo.
+
+## Fase 8.1 · Confirmación e idempotencia
+
+El usuario aprobó concluir la acreditación de 7.8 y continuar
+exclusivamente con 8.1. El plan aprobado adoptó una reserva persistida
+en el agregado y un reconocimiento explícito del comprobante para
+liberar la cartera. La recuperación ampliada sigue en 8.2.
+
+- Aceptadas. Reutilización del flujo de revisión y del motor del BFF,
+  transición según evidencia, idempotencia y bloqueo sincrónico.
+- Corregidas. El contrato real utiliza la identidad de la sesión y
+  la clave en una cabecera. Se añadió preparación previa para
+  cubrir una respuesta perdida antes de que se ejecute el POST.
+  La caché de saldos y movimientos corresponde a navegación RSC.
+  Se usó la actualización de Next.js en ese flujo.
+- Descartadas. Copia automática del overlay, persistencia en el
+  navegador, reenvío ante incertidumbre y liberación automática
+  con una consulta sin comprobante. La clasificación está
+  implementada en el gateway y sus resultados discriminados.
+- Verificación. Pasaron 782 pruebas con integración, la auditoría
+  con el umbral alto, la compilación, 29 pruebas de API, 45 E2E
+  por proyecto y 14 del catálogo. El informe señala la inyección
+  determinista en integración y el alcance de los fixtures E2E.
+
+### Refuerzo de cobertura de las rutas de transferencias
+
+El usuario aprobó ampliar las pruebas de captura, comprobante y
+disponibilidad de confirmación. Se añadieron 21 casos deterministas
+sobre autorización, recuperación de reservas y fallos de lectura.
+Se conservaron el código productivo y los umbrales de Vitest.
+
+`npm run test:coverage` devolvió 0. Pasaron 798 pruebas y se
+omitieron cinco integraciones opcionales que requieren el mock
+externo. La cobertura global subió de 85,73 % a 87,98 % en líneas,
+de 85,28 % a 87,80 % en sentencias, de 85,33 % a 86,53 % en
+funciones y de 83,21 % a 86,32 % en ramas. También se cumplieron
+los umbrales de dominio.
+
+### Ampliación de las pruebas unitarias
+
+El usuario aprobó revisar los archivos ejecutables sin cobertura y
+superar el 90 % en las cuatro métricas globales. Se añadieron 65
+casos deterministas y se conservaron el código productivo, los
+umbrales y las exclusiones de Vitest.
+
+- Las suites de rutas y composición cubrieron contactos, cartera,
+  sesión, Home, Login, cierre de sesión y el catálogo de componentes.
+- Las suites de transferencias cubrieron captura y revisión,
+  reconocimiento, propiedad del destinatario, validación del
+  agregado, recuperación tras perder una respuesta y fallos al
+  revalidar la sesión o refrescar una ruta.
+- Las suites de infraestructura cubrieron los clientes HTTP, la
+  cancelación de esperas, el reloj y el generador de identificadores.
+  La prueba del registro de operaciones inciertas comprobó su
+  comportamiento local entre propietarios y claves.
+
+`npm run test:coverage` devolvió 0. Pasaron 863 pruebas y se
+omitieron cinco integraciones opcionales en la corrida predeterminada.
+Las cinco pasaron por separado con `RUN_MOCK_INTEGRATION=true` y
+JSON Server sobre el fixture aislado de pruebas.
+
+La cobertura global subió de 87,98 % a 96,40 % en líneas, de
+87,80 % a 96,14 % en sentencias, de 86,53 % a 99,51 % en funciones
+y de 86,32 % a 92,53 % en ramas. Los umbrales de dominio también
+se cumplieron.
+
+De los 41 archivos ejecutables sin cobertura, 39 se ejercitaron
+con las suites nuevas. Siguen en cero
+`app/composition/transactions/uncertain-operations.constant.ts`
+y `app/modules/authentication/presentation/login/login-error-messages.constant.ts`.
+La búsqueda de referencias encontró únicamente sus declaraciones.
+Se probó la clase de operaciones inciertas y los mensajes públicos
+del formulario activo mediante sus contratos y flujos respectivos.

@@ -4,6 +4,8 @@ import type { ReactElement } from 'react';
 import { redirect } from 'next/navigation';
 
 import { TransactionReviewScreen } from '@composition/transactions/transaction-review-screen';
+import { getConfirmationAvailability } from '@composition/transactions/get-confirmation-availability';
+import { ConfirmationAvailabilityNotice } from '@composition/transactions/confirmation-availability-notice';
 import { getPageSession } from '@composition/security/get-page-session';
 import { getWalletUseCase } from '@composition/use-cases/get-wallet-use-case';
 import { APPLICATION_ROUTES } from '@config/navigation/application-routes.constant';
@@ -51,6 +53,11 @@ export default async function TransactionReviewPage(): Promise<ReactElement> {
     );
   }
 
+  const availability = await getConfirmationAvailability(session.userId);
+  if (availability.status !== 'available') {
+    return <ConfirmationAvailabilityNotice availability={availability} />;
+  }
+
   return (
     <section
       aria-labelledby="transaction-review-title"
@@ -60,7 +67,10 @@ export default async function TransactionReviewPage(): Promise<ReactElement> {
         Revisa tu transferencia
       </h1>
 
-      <TransactionReviewScreen balanceInCents={walletResult.value.balance.cents} />
+      <TransactionReviewScreen
+        balanceInCents={walletResult.value.balance.cents}
+        sessionId={session.id}
+      />
     </section>
   );
 }

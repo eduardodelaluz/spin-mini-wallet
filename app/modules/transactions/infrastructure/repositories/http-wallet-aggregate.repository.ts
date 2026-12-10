@@ -6,10 +6,30 @@ import { ApplicationError } from '@shared/application/errors/application.error';
 import { mapHttpError } from '@shared/infrastructure/http/errors/map-http-error';
 import { validateDto } from '@shared/infrastructure/validation/validate-dto';
 import type { WalletAggregateDto } from '../dto/wallet-aggregate.dto';
+import type { ConfirmationReservationDto } from '../dto/confirmation-reservation.dto';
 import type { WalletUpdateDto } from '../dto/wallet-update.dto';
 import { WALLET_AGGREGATE_SCHEMA } from '../schemas/wallet-aggregate.schema';
 import { validateWalletAggregate } from '../utilities/validate-wallet-aggregate';
 import type { HttpResponse } from '@shared/application/ports/http/http-response.interface';
+
+/**
+ * Compara una reserva validada con el valor que se solicitó persistir.
+ *
+ * @param actual - Valor recibido de la persistencia.
+ * @param expected - Reserva solicitada o su eliminación explícita.
+ * @returns Verdadero si se comprobó el estado esperado.
+ */
+function matchesConfirmationReservation(
+  actual: ConfirmationReservationDto | null | undefined,
+  expected: ConfirmationReservationDto | null
+): boolean {
+  if (!actual || !expected) return actual === expected;
+  return (
+    actual.key === expected.key &&
+    actual.fingerprint === expected.fingerprint &&
+    actual.phase === expected.phase
+  );
+}
 
 /**
  * Administra el agregado financiero persistido
@@ -105,7 +125,12 @@ export class HttpWalletAggregateRepository {
       if (
         wallet.id !== walletId ||
         wallet.version !== update.version ||
-        wallet.balanceInCents !== update.balanceInCents
+        wallet.balanceInCents !== update.balanceInCents ||
+        (update.confirmationReservation !== undefined &&
+          !matchesConfirmationReservation(
+            wallet.confirmationReservation,
+            update.confirmationReservation
+          ))
       ) {
         throw new ApplicationError(
           'INVALID_RESPONSE',
@@ -114,6 +139,48 @@ export class HttpWalletAggregateRepository {
       }
 
       return wallet;
+    } catch (error) {
+      throw mapHttpError(error);
+    }
+  }
+
+  /**
+   * Escribe y verifica la reserva persistida sin cambiar valores financieros.
+   *
+   * @param wallet - Agregado leído dentro de la sección crítica.
+   * @param reservation - Reserva nueva o eliminación verificada.
+   * @returns Agregado actualizado con la reserva solicitada.
+   */
+  public async updateConfirmationReservation(
+    wallet: WalletAggregateDto,
+    reservation: ConfirmationReservationDto | null
+  ): Promise<WalletAggregateDto> {
+    try {
+      const response = await this.httpClient.patch<
+        unknown,
+        Pick<WalletAggregateDto, 'confirmationReservation'>
+      >(
+        `/wallets/${encodeURIComponent(wallet.id)}`,
+        { confirmationReservation: reservation },
+        { skipRetry: true }
+      );
+      const updated = validateDto(WALLET_AGGREGATE_SCHEMA, response.data);
+      validateWalletAggregate(updated);
+
+      if (
+        updated.id !== wallet.id ||
+        updated.userId !== wallet.userId ||
+        updated.version !== wallet.version ||
+        updated.balanceInCents !== wallet.balanceInCents ||
+        !matchesConfirmationReservation(updated.confirmationReservation, reservation)
+      ) {
+        throw new ApplicationError(
+          'INVALID_RESPONSE',
+          'La reserva de confirmación no pudo verificarse.'
+        );
+      }
+
+      return updated;
     } catch (error) {
       throw mapHttpError(error);
     }

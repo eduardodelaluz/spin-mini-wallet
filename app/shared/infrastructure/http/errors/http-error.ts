@@ -52,6 +52,14 @@ export class HttpError extends Error {
   public readonly retryAfterMs: number | null;
 
   /**
+   * Código de Problem Details verificado.
+   *
+   * @remarks
+   * Tipo: `string | null`. Acceso: público. Mutabilidad: solo lectura.
+   */
+  public readonly problemCode: string | null;
+
+  /**
    * Construye un error HTTP normalizado.
    *
    * @param code - Código interno.
@@ -59,13 +67,15 @@ export class HttpError extends Error {
    * @param correlationId - Identificador de seguimiento.
    * @param status - Estado HTTP recibido.
    * @param retryAfterMs - Espera sugerida por el servicio.
+   * @param problemCode - Código público validado de la respuesta.
    */
   public constructor(
     code: HttpErrorCode,
     message: string,
     correlationId: string,
     status: number | null = null,
-    retryAfterMs: number | null = null
+    retryAfterMs: number | null = null,
+    problemCode: string | null = null
   ) {
     super(message);
 
@@ -74,5 +84,6 @@ export class HttpError extends Error {
     this.status = status;
     this.correlationId = correlationId;
     this.retryAfterMs = retryAfterMs;
+    this.problemCode = problemCode;
   }
 }

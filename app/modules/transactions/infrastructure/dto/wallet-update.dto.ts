@@ -11,5 +11,8 @@ import type { WalletAggregateDto } from './wallet-aggregate.dto';
  * y públicos por contrato.
  */
 export type WalletUpdateDto = Readonly<
-  Pick<WalletAggregateDto, 'balanceInCents' | 'version' | 'transactions' | 'idempotencyRecords'>
+  Pick<
+    WalletAggregateDto,
+    'balanceInCents' | 'version' | 'transactions' | 'idempotencyRecords' | 'confirmationReservation'
+  >
 >;

@@ -5,11 +5,42 @@ import { APPLICATION_ROUTES } from '@config/navigation/application-routes.consta
 import { Alert } from '@shared/presentation/design-system/components/alert/alert';
 import { Button } from '@shared/presentation/design-system/components/button/button';
 import { LoadingState } from '@shared/presentation/design-system/components/loading-state/loading-state';
+import type { TransactionConfirmationController } from '../../contracts/transaction-confirmation-controller.interface';
+import type { TransactionReviewSummary as ReviewSummary } from '../../contracts/transaction-review-summary.interface';
 import type { TransactionReviewProps } from '../../contracts/transaction-review-props.interface';
 import { useTransactionReview } from '../../hooks/use-transaction-review';
 import { TransactionReviewSummary } from '../transaction-review-summary/transaction-review-summary';
 /**
- * Presenta la revisión sin ejecutar la transferencia.
+ * Presenta la decisión explícita del usuario para el resumen validado.
+ *
+ * @param summary - Datos del borrador revisado.
+ * @param confirmation - Operaciones y evidencia de la confirmación.
+ * @returns Resumen y control de confirmación.
+ */
+function renderConfirmation(
+  summary: ReviewSummary,
+  confirmation: TransactionConfirmationController | undefined
+): ReactElement {
+  return (
+    <>
+      <TransactionReviewSummary summary={summary} />
+      <Alert variant="info" title="Transferencia pendiente de confirmación">
+        Tu dinero no se descontará hasta que confirmes la transferencia.
+      </Alert>
+      {confirmation?.rejectionMessage && (
+        <Alert variant="warning" title="Transferencia rechazada">
+          {confirmation.rejectionMessage}
+        </Alert>
+      )}
+      <Button fullWidth disabled={!confirmation?.canConfirm} onClick={confirmation?.confirm}>
+        Confirmar transferencia
+      </Button>
+    </>
+  );
+}
+
+/**
+ * Presenta el resumen, la confirmación explícita y el comprobante disponible.
  * @remarks
  * Acceso: público mediante exportación del módulo.
  *
@@ -19,9 +50,25 @@ import { TransactionReviewSummary } from '../transaction-review-summary/transact
 export function TransactionReview({
   balanceInCents,
   gateway,
+  confirmationGateway,
+  sessionId,
 }: TransactionReviewProps): ReactElement {
-  const controller = useTransactionReview(balanceInCents, gateway);
-  const { state } = controller;
+  const controller = useTransactionReview(balanceInCents, gateway, confirmationGateway, sessionId);
+  const { state, confirmation } = controller;
+  if (confirmation?.receiptId)
+    return (
+      <Alert
+        variant="info"
+        title="Transferencia confirmada"
+        action={
+          <Link href={`/transactions/receipt/${encodeURIComponent(confirmation.receiptId)}`}>
+            Ver comprobante
+          </Link>
+        }
+      >
+        El comprobante está disponible.
+      </Alert>
+    );
   if (state.status === 'empty')
     return (
       <Alert
@@ -35,7 +82,8 @@ export function TransactionReview({
   if (state.status === 'locked')
     return (
       <Alert variant="warning" title="Transferencia en procesamiento">
-        No es posible modificar esta operación.
+        No es posible modificar esta operación. Consulta su estado desde Nueva transferencia si
+        necesitas volver a revisar.
       </Alert>
     );
   return (
@@ -59,17 +107,7 @@ export function TransactionReview({
           {state.message}
         </Alert>
       )}
-      {state.status === 'ready' && (
-        <>
-          <TransactionReviewSummary summary={state.summary} />
-          <Alert variant="info" title="Transferencia pendiente de confirmación">
-            Tu dinero no se descontará hasta que confirmes la transferencia.
-          </Alert>
-          <Button fullWidth disabled>
-            Confirmar transferencia
-          </Button>
-        </>
-      )}
+      {state.status === 'ready' && renderConfirmation(state.summary, confirmation)}
       <Button variant="outline" onClick={controller.edit}>
         Editar transferencia
       </Button>

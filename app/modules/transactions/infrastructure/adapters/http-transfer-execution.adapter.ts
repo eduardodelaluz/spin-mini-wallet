@@ -11,6 +11,7 @@ import type { TransferExecutionPort } from '../../application/ports/transfer-exe
 import type { ConfirmTransactionInput } from '../../application/confirm-transaction/contracts/confirm-transaction-input.interface';
 import type { TransactionReceipt } from '../../application/confirm-transaction/contracts/transaction-receipt.interface';
 import type { TransferExecutionDependencies } from '../contracts/transfer-execution-dependencies.interface';
+import type { ConfirmationReservationDto } from '../dto/confirmation-reservation.dto';
 import type { WalletAggregateDto } from '../dto/wallet-aggregate.dto';
 import type { WalletUpdateDto } from '../dto/wallet-update.dto';
 import { createTransactionFingerprint } from '../utilities/create-transaction-fingerprint';
@@ -45,15 +46,25 @@ export class HttpTransferExecutionAdapter implements TransferExecutionPort {
   private readonly dependencies: TransferExecutionDependencies;
 
   /**
+   * Exige preparación previa de las escrituras de navegador.
+   *
+   * @remarks
+   * Tipo: `boolean`. Acceso: privado. Mutabilidad: solo lectura.
+   */
+  private readonly requirePreparation: boolean;
+
+  /**
    * Construye el adaptador de ejecución.
    *
    * @remarks
    * Acceso: público (`public`).
    *
    * @param dependencies - Dependencias configuradas.
+   * @param requirePreparation - Exige reserva antes de ejecutar.
    */
-  public constructor(dependencies: TransferExecutionDependencies) {
+  public constructor(dependencies: TransferExecutionDependencies, requirePreparation = false) {
     this.dependencies = dependencies;
+    this.requirePreparation = requirePreparation;
   }
 
   /**
@@ -75,6 +86,87 @@ export class HttpTransferExecutionAdapter implements TransferExecutionPort {
       );
     } catch (error) {
       return failure(normalizeOperationError(error));
+    }
+  }
+
+  /**
+   * Persiste la reserva antes de que el navegador pueda enviar el débito.
+   *
+   * @param input - Solicitud del titular y clave del borrador.
+   * @returns Promesa que finaliza cuando el servidor verificó la reserva.
+   */
+  public async prepare(input: ConfirmTransactionInput): Promise<void> {
+    await this.dependencies.lock.runExclusive(`wallet-owner:${input.userId}`, async () => {
+      const wallet = await this.dependencies.repository.findByUserId(input.userId);
+      if (!wallet) {
+        throw new ApplicationError('NOT_FOUND', 'No se encontró la cartera.');
+      }
+      const fingerprint = createTransactionFingerprint(input);
+      if (this.dependencies.idempotency.resolve(wallet, input.idempotencyKey, fingerprint)) {
+        return;
+      }
+      const reservation = wallet.confirmationReservation;
+      if (reservation) {
+        this.validatePreparation(reservation, input.idempotencyKey, fingerprint);
+        return;
+      }
+      await this.dependencies.repository.updateConfirmationReservation(wallet, {
+        key: input.idempotencyKey,
+        fingerprint,
+        phase: 'prepared',
+      });
+    });
+  }
+
+  /**
+   * Reconoce un comprobante y libera solo su reserva.
+   *
+   * @param userId - Identificador del titular autenticado.
+   * @param transactionId - Identificador del comprobante reconocido.
+   * @returns Promesa que finaliza al verificar el reconocimiento.
+   */
+  public async acknowledge(userId: string, transactionId: string): Promise<void> {
+    await this.dependencies.lock.runExclusive(`wallet-owner:${userId}`, async () => {
+      const wallet = await this.dependencies.repository.findByUserId(userId);
+      const record = wallet?.idempotencyRecords.find(
+        (item) => item.transactionId === transactionId
+      );
+      if (!wallet || !record) {
+        throw new ApplicationError('NOT_FOUND', 'No se encontró el comprobante.');
+      }
+      if (wallet.confirmationReservation?.key === record.key) {
+        if (wallet.confirmationReservation.fingerprint !== record.fingerprint) {
+          throw new ApplicationError(
+            'INVALID_RESPONSE',
+            'La reserva del comprobante es inconsistente.'
+          );
+        }
+        await this.dependencies.repository.updateConfirmationReservation(wallet, null);
+      }
+    });
+  }
+
+  /**
+   * Verifica que la reserva existente pertenezca a la misma solicitud preparada.
+   *
+   * @param reservation - Reserva vigente de la cartera autenticada.
+   * @param key - Clave del borrador.
+   * @param fingerprint - Huella del payload.
+   * @returns Sin valor de retorno.
+   */
+  private validatePreparation(
+    reservation: ConfirmationReservationDto,
+    key: string,
+    fingerprint: string
+  ): void {
+    if (reservation.key === key && reservation.fingerprint !== fingerprint) {
+      throw new ApplicationError('IDEMPOTENCY_CONFLICT', 'La clave pertenece a otra operación.');
+    }
+    if (reservation.key !== key || reservation.phase !== 'prepared') {
+      throw new ApplicationError(
+        'TRANSACTION_OUTCOME_UNKNOWN',
+        'La cartera tiene una confirmación pendiente.'
+      );
     }
   }
 
@@ -110,7 +202,54 @@ export class HttpTransferExecutionAdapter implements TransferExecutionPort {
       return success(existing);
     }
 
-    return this.executeNewTransfer(input, wallet, fingerprint);
+    const reservation = wallet.confirmationReservation;
+    if (!reservation) {
+      if (this.requirePreparation) {
+        return failure(
+          new ApplicationError(
+            'TRANSACTION_OUTCOME_UNKNOWN',
+            'La confirmación requiere una reserva vigente.'
+          )
+        );
+      }
+      return this.executeNewTransfer(input, wallet, fingerprint);
+    }
+
+    this.validatePreparation(reservation, input.idempotencyKey, fingerprint);
+    return this.executeReservedTransfer(input, wallet, reservation);
+  }
+
+  /**
+   * Marca el inicio de la escritura y ejecuta la reserva bajo el mutex.
+   *
+   * @param input - Solicitud y clave del borrador.
+   * @param wallet - Cartera autenticada y validada.
+   * @param reservation - Reserva preparada para el payload.
+   * @returns Recibo o resultado de la operación.
+   */
+  private async executeReservedTransfer(
+    input: ConfirmTransactionInput,
+    wallet: WalletAggregateDto,
+    reservation: ConfirmationReservationDto
+  ): Promise<Result<TransactionReceipt, OperationError>> {
+    const prepared = await this.dependencies.repository.updateConfirmationReservation(wallet, {
+      ...reservation,
+      phase: 'executing',
+    });
+    const result = await this.executeNewTransfer(input, prepared, reservation.fingerprint);
+    if (!result.ok && ['INSUFFICIENT_FUNDS', 'NOT_FOUND'].includes(result.error.code)) {
+      try {
+        await this.dependencies.repository.updateConfirmationReservation(prepared, null);
+      } catch {
+        return failure(
+          new ApplicationError(
+            'TRANSACTION_OUTCOME_UNKNOWN',
+            'No se pudo verificar la liberación de la reserva.'
+          )
+        );
+      }
+    }
+    return result;
   }
 
   /**
@@ -246,7 +385,13 @@ export class HttpTransferExecutionAdapter implements TransferExecutionPort {
         input.userId
       );
 
-      if (wallet) {
+      if (
+        wallet &&
+        (!this.requirePreparation ||
+          (wallet.confirmationReservation?.key === input.idempotencyKey &&
+            wallet.confirmationReservation.phase === 'executing' &&
+            wallet.confirmationReservation.fingerprint === fingerprint))
+      ) {
         const receipt: TransactionReceipt | null = this.dependencies.idempotency.resolve(
           wallet,
           input.idempotencyKey,

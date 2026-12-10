@@ -61,6 +61,51 @@ describe('Entidad Transaction', (): void => {
     expect(result.ok).toBe(false);
   });
 
+  it.each(['pending', 'confirmed', 'rejected'] as const)(
+    'debe reconstruir el estado persistido %s y normalizar los identificadores',
+    (status): void => {
+      const transaction = unwrapResult(
+        Transaction.rehydrate({
+          ...createProps(),
+          id: ' transaction-001 ',
+          walletId: ' wallet-001 ',
+          recipientId: ' contact-001 ',
+          status,
+        })
+      );
+
+      expect(transaction).toMatchObject({
+        ...createProps(),
+        status,
+      });
+      expect(Object.isFrozen(transaction)).toBe(true);
+    }
+  );
+
+  it('debe rechazar un estado persistido fuera del contrato', (): void => {
+    expect(
+      Transaction.rehydrate({
+        ...createProps(),
+        status: 'unknown' as TransactionProps['status'],
+      })
+    ).toMatchObject({ ok: false, error: { code: 'INVALID_TRANSACTION_STATE' } });
+  });
+
+  it('debe rechazar la reconstrucción de una transacción sin cartera', (): void => {
+    expect(
+      Transaction.rehydrate({ ...createProps(), walletId: ' ', status: 'confirmed' })
+    ).toMatchObject({ ok: false, error: { code: 'INVALID_TRANSACTION' } });
+  });
+
+  it('debe rechazar fechas que no usan el formato canónico UTC', (): void => {
+    expect(
+      Transaction.create({ ...createProps(), createdAt: '2026-01-01T12:00:00Z' })
+    ).toMatchObject({
+      ok: false,
+      error: { code: 'INVALID_TRANSACTION' },
+    });
+  });
+
   it('debe confirmar una transacción pendiente', (): void => {
     const pending: Transaction = unwrapResult(Transaction.create(createProps()));
     const confirmed: Transaction = unwrapResult(pending.confirm());

@@ -18,6 +18,7 @@ import { HttpTransferExecutionAdapter } from './http-transfer-execution.adapter'
 import type { TransactionRecipient } from '@modules/transactions/application/confirm-transaction/contracts/transaction-recipient.interface';
 import type { Result } from '@shared/domain/result/result.type';
 import type { TransactionReceipt } from '@modules/transactions/application/confirm-transaction/contracts/transaction-receipt.interface';
+import type { TransferExecutionDependencies } from '../contracts/transfer-execution-dependencies.interface';
 import type { OperationError } from '@shared/application/types/operation-error.type';
 
 vi.mock('server-only', () => ({}));
@@ -25,6 +26,7 @@ vi.mock('server-only', () => ({}));
 describe('Ejecución financiera mediante HTTP', (): void => {
   let mock: AxiosMockAdapter;
   let adapter: HttpTransferExecutionAdapter;
+  let dependencies: TransferExecutionDependencies;
   let wallet: WalletAggregateDto;
   let sequence: number;
   const outcomes = {
@@ -71,7 +73,7 @@ describe('Ejecución financiera mediante HTTP', (): void => {
         return [200, wallet];
       });
 
-    adapter = new HttpTransferExecutionAdapter({
+    dependencies = {
       repository: new HttpWalletAggregateRepository(client),
       recipients: {
         findByIdAndUserId: async (): Promise<TransactionRecipient> => ({
@@ -88,7 +90,173 @@ describe('Ejecución financiera mediante HTTP', (): void => {
       clock: {
         now: (): Date => new Date('2026-01-15T12:00:00.000Z'),
       },
+    };
+    adapter = new HttpTransferExecutionAdapter(dependencies);
+  });
+
+  it('F01, F04–F06 y F16: persiste el bloqueo y reconoce solo el débito comprobado', async () => {
+    const guarded = new HttpTransferExecutionAdapter(dependencies, true);
+    const other = { ...input, idempotencyKey: '550e8400-e29b-41d4-a716-446655440001' };
+    await expect(guarded.execute(input)).resolves.toMatchObject({
+      ok: false,
+      error: { code: 'TRANSACTION_OUTCOME_UNKNOWN' },
     });
+
+    const preparations = await Promise.allSettled([guarded.prepare(input), guarded.prepare(other)]);
+    expect(preparations.map(({ status }) => status)).toEqual(['fulfilled', 'rejected']);
+    await expect(guarded.prepare(input)).resolves.toBeUndefined();
+    await expect(
+      guarded.prepare({ ...input, amountInCents: input.amountInCents + 1 })
+    ).rejects.toMatchObject({
+      code: 'IDEMPOTENCY_CONFLICT',
+    });
+    expect(wallet.balanceInCents).toBe(500000);
+    expect(wallet.version).toBe(1);
+
+    const result = await guarded.execute(input);
+    expect(result).toMatchObject({ ok: true, value: { transactionId: 'transaction-1' } });
+    expect(wallet).toMatchObject({
+      balanceInCents: 425000,
+      version: 2,
+      confirmationReservation: { key: input.idempotencyKey, phase: 'executing' },
+    });
+    expect(wallet.transactions).toHaveLength(1);
+    expect(wallet.idempotencyRecords).toHaveLength(1);
+
+    const restarted = new HttpTransferExecutionAdapter(
+      { ...dependencies, lock: new InMemoryKeyedLock() },
+      true
+    );
+    await expect(restarted.execute(input)).resolves.toEqual(result);
+    expect(wallet.balanceInCents).toBe(425000);
+    await expect(restarted.prepare(other)).rejects.toMatchObject({
+      code: 'TRANSACTION_OUTCOME_UNKNOWN',
+    });
+    await expect(restarted.acknowledge(input.userId, 'missing')).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+    await restarted.acknowledge(input.userId, 'transaction-1');
+    expect(wallet.confirmationReservation).toBeNull();
+    expect(wallet.version).toBe(2);
+    await restarted.prepare(other);
+    await restarted.acknowledge(input.userId, 'transaction-1');
+    expect(wallet.confirmationReservation).toMatchObject({ key: other.idempotencyKey });
+    await expect(restarted.execute(input)).resolves.toEqual(result);
+    expect(wallet.transactions).toHaveLength(1);
+  });
+
+  it('F07: libera la reserva tras un rechazo comprobado por saldo', async () => {
+    const guarded = new HttpTransferExecutionAdapter(dependencies, true);
+    const rejected = { ...input, amountInCents: wallet.balanceInCents + 1 };
+    await guarded.prepare(rejected);
+    await expect(guarded.execute(rejected)).resolves.toMatchObject({
+      ok: false,
+      error: { code: 'INSUFFICIENT_FUNDS' },
+    });
+    expect(wallet.confirmationReservation).toBeNull();
+    expect(wallet.transactions).toHaveLength(0);
+    expect(wallet.idempotencyRecords).toHaveLength(0);
+    expect(wallet.version).toBe(1);
+  });
+
+  it('F10, F16 y F23: la incertidumbre persiste al reconstruir el adaptador', async () => {
+    const guarded = new HttpTransferExecutionAdapter(dependencies, true);
+    await guarded.prepare(input);
+    outcomes.resolve.mockResolvedValueOnce('timeout');
+    await expect(guarded.execute(input)).resolves.toMatchObject({
+      ok: false,
+      error: { code: 'TIMEOUT' },
+    });
+    expect(wallet.confirmationReservation).toMatchObject({
+      key: input.idempotencyKey,
+      phase: 'executing',
+    });
+
+    const restarted = new HttpTransferExecutionAdapter(
+      { ...dependencies, lock: new InMemoryKeyedLock() },
+      true
+    );
+    await expect(restarted.execute(input)).resolves.toMatchObject({
+      ok: false,
+      error: { code: 'TRANSACTION_OUTCOME_UNKNOWN' },
+    });
+    await expect(
+      restarted.prepare({
+        ...input,
+        idempotencyKey: '550e8400-e29b-41d4-a716-446655440001',
+      })
+    ).rejects.toMatchObject({ code: 'TRANSACTION_OUTCOME_UNKNOWN' });
+    expect(wallet.version).toBe(1);
+    expect(wallet.transactions).toHaveLength(0);
+  });
+
+  it('conserva la reserva si falla su liberación tras rechazar por saldo', async () => {
+    const guarded = new HttpTransferExecutionAdapter(dependencies, true);
+    const rejected = { ...input, amountInCents: wallet.balanceInCents + 1 };
+    await guarded.prepare(rejected);
+    mock.onPatch('/wallets/wallet-001').reply((request: AxiosRequestConfig) => {
+      const body = JSON.parse(String(request.data)) as Pick<
+        WalletAggregateDto,
+        'confirmationReservation'
+      >;
+      if (body.confirmationReservation === null) return [504];
+      wallet = { ...wallet, ...body };
+      return [200, wallet];
+    });
+
+    await expect(guarded.execute(rejected)).resolves.toMatchObject({
+      ok: false,
+      error: { code: 'TRANSACTION_OUTCOME_UNKNOWN' },
+    });
+    expect(wallet).toMatchObject({
+      balanceInCents: 500000,
+      version: 1,
+      transactions: [],
+      confirmationReservation: { phase: 'executing' },
+    });
+    expect(mock.history.patch).toHaveLength(3);
+  });
+
+  it('reconcilia una respuesta perdida con la reserva y el recibo persistidos sin repetir el débito', async () => {
+    const guarded = new HttpTransferExecutionAdapter(dependencies, true);
+    await guarded.prepare(input);
+    mock.onPatch('/wallets/wallet-001').reply((request: AxiosRequestConfig) => {
+      const body = JSON.parse(String(request.data)) as Partial<WalletUpdateDto>;
+      wallet = { ...wallet, ...body };
+      return body.balanceInCents === undefined ? [200, wallet] : [504];
+    });
+
+    await expect(guarded.execute(input)).resolves.toMatchObject({
+      ok: true,
+      value: { transactionId: 'transaction-1' },
+    });
+    await expect(guarded.prepare(input)).resolves.toBeUndefined();
+    expect(wallet).toMatchObject({
+      balanceInCents: 425000,
+      version: 2,
+      confirmationReservation: { phase: 'executing' },
+    });
+    expect(wallet.transactions).toHaveLength(1);
+    expect(wallet.idempotencyRecords).toHaveLength(1);
+    expect(mock.history.patch).toHaveLength(3);
+  });
+
+  it('rechaza el reconocimiento cuando la reserva y el recibo tienen huellas distintas', async () => {
+    const guarded = new HttpTransferExecutionAdapter(dependencies, true);
+    await guarded.prepare(input);
+    await expect(guarded.execute(input)).resolves.toMatchObject({ ok: true });
+    const reservation = wallet.confirmationReservation;
+    expect(reservation).toBeDefined();
+    if (!reservation) throw new Error('El escenario requiere una reserva confirmada.');
+    wallet = {
+      ...wallet,
+      confirmationReservation: { ...reservation, fingerprint: 'a'.repeat(64) },
+    };
+    await expect(guarded.acknowledge(input.userId, 'transaction-1')).rejects.toMatchObject({
+      code: 'INVALID_RESPONSE',
+    });
+    expect(wallet.confirmationReservation).toMatchObject({ phase: 'executing' });
+    expect(mock.history.patch).toHaveLength(3);
   });
 
   afterEach((): void => {

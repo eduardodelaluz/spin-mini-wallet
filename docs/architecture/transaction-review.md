@@ -9,11 +9,14 @@ del BFF autenticado.
 El resumen se deriva del borrador, el saldo y el destinatario favorito.
 Utiliza las reglas de dominio que emplea la captura para validar el importe.
 El saldo estimado se calcula en centavos y el resumen no modifica el borrador.
-El saldo y los contactos son instantáneas. La ejecución futura deberá volver
-a validar saldo, disponibilidad y propiedad del destinatario en el servidor.
+El saldo y los contactos son instantáneas. El servidor revalida el saldo, la disponibilidad y la propiedad del
+destinatario al ejecutar la transferencia.
 
 Editar conserva el borrador y su clave de idempotencia. Cancelar lo limpia
 si sigue editable. Las operaciones en proceso o inciertas bloquean ambas
-acciones. Una recarga elimina el borrador de memoria. La confirmación
-permanece deshabilitada y la pantalla no ejecuta transferencias ni persiste
-datos financieros en el navegador.
+acciones. La confirmación explícita usa la clave original y adquiere el
+bloqueo sincrónico antes de preparar y ejecutar. Una recarga descarta el
+borrador local y recupera el estado de disponibilidad del servidor. Los
+datos financieros permanecen fuera del almacenamiento del navegador.
+
+Consulta el [contrato de confirmación](transaction-confirmation.md).

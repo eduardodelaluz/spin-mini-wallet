@@ -47,7 +47,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: IS_CI,
   retries: 0,
-  ...(IS_CI ? { workers: 1 } : {}),
+  workers: 1,
   timeout: 30_000,
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report/e2e' }]],
   outputDir: 'test-results/e2e',

@@ -34,6 +34,7 @@ export function createTransactionDraftStore(
   return createStore<TransactionDraftStore>()((set, get) => ({
     ...INITIAL_TRANSACTION_DRAFT_STATE,
     isLeaving: false,
+    confirmedTransactionId: null,
 
     saveDraft(input: SaveTransactionDraftInput): TransactionDraft {
       const current: TransactionDraftStore = get();
@@ -58,6 +59,7 @@ export function createTransactionDraftStore(
       set({
         status: 'draft',
         draft,
+        confirmedTransactionId: null,
       });
 
       return draft;
@@ -66,7 +68,7 @@ export function createTransactionDraftStore(
     beginSubmission(): TransactionDraft {
       const current: TransactionDraftStore = get();
 
-      if (current.status !== 'draft') {
+      if (current.status !== 'draft' || current.isLeaving) {
         throw new TransactionDraftError('No existe un borrador disponible para confirmar.');
       }
 
@@ -104,14 +106,14 @@ export function createTransactionDraftStore(
       });
     },
 
-    completeSubmission(): void {
+    completeSubmission(transactionId?: string): void {
       const current: TransactionDraftStore = get();
 
       if (current.status !== 'submitting' && current.status !== 'uncertain') {
         throw new TransactionDraftError('No existe una operación que pueda completarse.');
       }
 
-      set(INITIAL_TRANSACTION_DRAFT_STATE);
+      set({ ...INITIAL_TRANSACTION_DRAFT_STATE, confirmedTransactionId: transactionId ?? null });
     },
 
     clearDraft(): void {

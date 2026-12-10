@@ -69,6 +69,7 @@ describe('API de confirmación de transferencias', (): void => {
       headers: {
         Origin: origin,
         Cookie: 'spin_session=valid-token',
+        'X-Session-Context': 'session-001',
         'Content-Type': 'application/json',
         'Idempotency-Key': key,
       },
@@ -100,12 +101,34 @@ describe('API de confirmación de transferencias', (): void => {
     expect(mocks.execute).not.toHaveBeenCalled();
   });
 
+  it.each([{}, { 'X-Session-Context': 'session-previous' }])(
+    'rechaza un contexto de sesión ausente u obsoleto',
+    async (context): Promise<void> => {
+      const request = new NextRequest(`${origin}/api/v1/transactions`, {
+        method: 'POST',
+        headers: {
+          Origin: origin,
+          Cookie: 'spin_session=valid-token',
+          'Content-Type': 'application/json',
+          'Idempotency-Key': key,
+          ...context,
+        },
+        body: JSON.stringify(body),
+      });
+      const response = await POST(request);
+
+      expect(response.status).toBe(401);
+      expect(mocks.execute).not.toHaveBeenCalled();
+    }
+  );
+
   it('debe impedir suplantación del propietario', async (): Promise<void> => {
     const request = new NextRequest(`${origin}/api/v1/transactions`, {
       method: 'POST',
       headers: {
         Origin: origin,
         Cookie: 'spin_session=valid-token',
+        'X-Session-Context': 'session-001',
         'Content-Type': 'application/json',
         'Idempotency-Key': key,
       },
@@ -126,6 +149,7 @@ describe('API de confirmación de transferencias', (): void => {
       headers: {
         Origin: 'https://external.example.com',
         Cookie: 'spin_session=valid-token',
+        'X-Session-Context': 'session-001',
         'Content-Type': 'application/json',
         'Idempotency-Key': key,
       },
@@ -147,6 +171,7 @@ describe('API de confirmación de transferencias', (): void => {
       headers: {
         Origin: origin,
         Cookie: 'spin_session=valid-token',
+        'X-Session-Context': 'session-001',
         'Content-Type': 'application/json',
         'Idempotency-Key': key,
       },

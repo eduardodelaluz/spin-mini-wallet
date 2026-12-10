@@ -76,7 +76,7 @@ test.describe('Home y Wallet', (): void => {
     await page.getByLabel('Importe en pesos mexicanos').fill('350');
     await page.getByRole('radio', { name: /Ana Martínez/ }).check();
     await page.getByRole('button', { name: 'Continuar' }).click();
-    await expect(page.getByRole('button', { name: 'Confirmar transferencia' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Confirmar transferencia' })).toBeEnabled();
 
     await page.reload();
 
@@ -109,7 +109,7 @@ test.describe('Home y Wallet', (): void => {
     await page.getByLabel('Importe en pesos mexicanos').fill('350');
     await page.getByRole('radio', { name: /Ana Martínez/ }).check();
     await page.getByRole('button', { name: 'Continuar' }).click();
-    await expect(page.getByRole('button', { name: 'Confirmar transferencia' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Confirmar transferencia' })).toBeEnabled();
 
     await page.getByRole('button', { name: 'Cerrar sesión' }).click();
     await expect(page).toHaveURL(/\/login$/);

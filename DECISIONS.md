@@ -1370,7 +1370,7 @@ a aceptado.
 
 ### Estado
 
-Implementado en la fase 7.8. Certificación bloqueada por cobertura global.
+Aceptado. Fase 7.8 acreditada con cobertura real de `app`.
 
 ### Contexto
 
@@ -1416,10 +1416,71 @@ El recorrido por teclado registró cero solicitudes POST a
 `/api/v1/transactions` y conservó intactos los dos agregados
 de wallet de la semilla en cada ejecución.
 
-La cobertura focalizada cumplió los umbrales. La medición de
-todo `app` quedó por debajo de los umbrales globales y de dominio.
+La medición inicial de `app` quedó por debajo de los umbrales.
+La reevaluación con 754 pruebas, incluida la integración, alcanzó
+87,02 % en líneas, 86,99 % en sentencias, 86,52 % en funciones y
+85,26 % en ramas. Pasaron los umbrales globales y de dominio.
 La restauración BFCache nativa no se reprodujo. La prueba con
 eventos simulados verificó el ocultamiento y la revalidación.
 
 El [informe de certificación](docs/testing/transaction-flow-certification.md)
 documenta los 26 escenarios, los resultados y los criterios pendientes.
+
+## ADR032: Confirmación de transferencia e idempotencia
+
+### Estado
+
+Aceptado para la fase 8.1 en el entorno demostrativo de una instancia.
+
+### Contexto
+
+La confirmación modifica saldo y movimientos. Una respuesta perdida
+puede ocurrir antes o después de que el motor registre el débito.
+Un bloqueo en memoria del navegador desaparece al recargar.
+
+### Decisión
+
+Reutilizar el BFF, el motor financiero y el borrador existente.
+Bloquear sincrónicamente el borrador revisado y conservar su clave.
+Ejecutar la mutación sin reintentos automáticos.
+
+Reservar la clave y la huella en el agregado antes del POST.
+Vincular la preparación, ejecución y reconocimiento al contexto de
+la sesión autenticada. Mantener una operación incierta bloqueada.
+Un comprobante verificado permite el reconocimiento explícito que
+libera exclusivamente su reserva.
+
+Conservar la distinción entre confirmación validada, rechazo que
+garantiza ausencia de débito y resultado incierto. Actualizar la
+caché de navegación y abrir el comprobante tras éxito verificado,
+con una recuperación visible si alguno de esos efectos falla.
+
+### Justificación
+
+El bloqueo local descarta callbacks obsoletos. La reserva persistida
+impide que una segunda clave ejecute un cargo mientras la cartera
+tiene una operación pendiente, incluso si la respuesta se perdió.
+La huella conserva la semántica de replay y conflicto.
+
+### Limitaciones
+
+JSON Server carece de garantías ACID, compare-and-swap y bloqueo
+distribuido. La demostración usa un único proceso del BFF y conserva
+el mismo archivo del mock entre reinicios. Una reserva sin resultado
+comprobable permanece bloqueada. La fase 8.2 ampliará la
+reconciliación y la fase 8.3 ampliará el comprobante.
+
+### Verificación
+
+La integración con JSON Server aislado verificó un débito de 75 000
+centavos, un movimiento, una versión nueva y un registro de
+idempotencia. Replay y conflicto preservaron ese agregado. El
+reinicio del mock y la reconstrucción del adaptador conservaron el
+bloqueo de un resultado desconocido.
+
+Pasaron 782 pruebas de Vitest con integración, 29 casos de API,
+45 E2E en escritorio, 45 E2E en móvil y 14 casos del catálogo.
+Cobertura global de 85,79 % en líneas, 85,34 % en sentencias,
+85,33 % en funciones y 83,31 % en ramas. El
+[informe de certificación](docs/testing/transaction-confirmation-certification.md)
+registra la evidencia por escenario y sus límites.

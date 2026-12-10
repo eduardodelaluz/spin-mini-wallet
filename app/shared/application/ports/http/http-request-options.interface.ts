@@ -74,4 +74,13 @@ export interface HttpRequestOptions {
    * - Mutabilidad: solo lectura.
    */
   readonly skipRetry?: boolean;
+
+  /**
+   * Identificador de la sesión que inició una interacción privada.
+   *
+   * @remarks
+   * Tipo: `string`. Acceso: público por contrato. Mutabilidad: solo lectura.
+   * Se usa para correlación. La cookie sigue siendo la credencial.
+   */
+  readonly sessionContext?: string;
 }

@@ -1,6 +1,9 @@
 import type { NextRequest, NextResponse } from 'next/server';
 
 import type { DynamicRouteContext } from '@shared/presentation/http/contracts/dynamic-route-context.interface';
+import { assertSessionContext } from '@shared/presentation/http/security/assert-session-context';
+import { createEmptyResponse } from '@shared/presentation/http/responses/create-empty-response';
+import { getTransferExecutionAdapter } from '@composition/use-cases/get-confirm-transaction-use-case';
 import { withAuthenticatedHandler } from '@composition/http/with-authenticated-handler';
 import { getTransactionReceiptUseCase } from '@composition/use-cases/get-transaction-receipt-use-case';
 import { requireResourceId } from '@shared/presentation/http/validation/require-resource-id';
@@ -22,9 +25,13 @@ export async function GET(
   request: NextRequest,
   routeContext: DynamicRouteContext<{
     /**
+     * Identificador del comprobante solicitado.
      *
+     * @remarks
+     * Tipo: `string`. Acceso: público por contrato.
+     * Mutabilidad: solo lectura.
      */
-    id: string;
+    readonly id: string;
   }>
 ): Promise<NextResponse<unknown>> {
   return withAuthenticatedHandler(
@@ -44,4 +51,24 @@ export async function GET(
       return respondWithResult(result, context);
     }
   )(request);
+}
+
+/**
+ * Reconoce explícitamente el comprobante y libera su reserva.
+ *
+ * @param request - Petición HTTP de escritura.
+ * @param routeContext - Parámetros dinámicos.
+ * @returns HTTP 204 o problema público.
+ */
+export async function PATCH(
+  request: NextRequest,
+  routeContext: DynamicRouteContext<Readonly<Record<'id', string>>>
+): Promise<NextResponse<unknown>> {
+  return withAuthenticatedHandler(async (current, context, session) => {
+    assertSessionContext(current, session.id);
+    const { id } = await routeContext.params;
+    await getTransferExecutionAdapter().acknowledge(session.userId, requireResourceId(id));
+
+    return createEmptyResponse(context);
+  })(request);
 }

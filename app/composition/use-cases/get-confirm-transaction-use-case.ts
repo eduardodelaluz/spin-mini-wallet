@@ -15,17 +15,44 @@ import { IdempotencyService } from '@modules/transactions/infrastructure/service
 import type { HttpClient } from '@shared/application/ports/http/http-client.interface';
 
 /**
- * Mecanismo compartido de exclusión mutua.
+ * Clave del mutex compartido por los segmentos HTTP del proceso.
  *
  * @remarks
- * - Tipo: `InMemoryKeyedLock`.
- * - Acceso: privado al módulo.
- * - Mutabilidad: solo lectura de la referencia.
- *
- * Su alcance está limitado a esta instancia
- * del módulo dentro del proceso Node.js.
+ * Tipo: `unique symbol`. Acceso: privado al módulo. Mutabilidad: constante.
  */
-const WALLET_LOCK: InMemoryKeyedLock = new InMemoryKeyedLock();
+const walletLockKey = Symbol.for('spin-mini-wallet.wallet-lock');
+
+const processScope = globalThis as typeof globalThis & {
+  /**
+   * Mutex compartido aun cuando Next.js instancie módulos por segmento.
+   *
+   * @remarks
+   * Tipo: `InMemoryKeyedLock`. Acceso: público por contrato. Mutabilidad: modificable durante la inicialización.
+   */
+  [walletLockKey]?: InMemoryKeyedLock;
+};
+
+/**
+ * Compone el adaptador que protege la ejecución y el reconocimiento.
+ *
+ * @returns Adaptador financiero respaldado por la cartera persistida.
+ */
+export function getTransferExecutionAdapter(): HttpTransferExecutionAdapter {
+  const client: HttpClient = getServerHttpClient();
+  const contacts = new HttpContactRepository(client, new ContactMapper());
+  return new HttpTransferExecutionAdapter(
+    {
+      repository: new HttpWalletAggregateRepository(client),
+      recipients: new TransactionRecipientAdapter(contacts),
+      outcomes: new RandomTransactionOutcomeProvider(),
+      idempotency: new IdempotencyService(),
+      lock: (processScope[walletLockKey] ??= new InMemoryKeyedLock()),
+      idGenerator: new UuidGenerator(),
+      clock: new SystemClock(),
+    },
+    true
+  );
+}
 
 /**
  * Construye el caso de uso de confirmación.
@@ -33,17 +60,5 @@ const WALLET_LOCK: InMemoryKeyedLock = new InMemoryKeyedLock();
  * @returns Caso de uso configurado.
  */
 export function getConfirmTransactionUseCase(): ConfirmTransactionUseCase {
-  const client: HttpClient = getServerHttpClient();
-  const contacts = new HttpContactRepository(client, new ContactMapper());
-  const execution = new HttpTransferExecutionAdapter({
-    repository: new HttpWalletAggregateRepository(client),
-    recipients: new TransactionRecipientAdapter(contacts),
-    outcomes: new RandomTransactionOutcomeProvider(),
-    idempotency: new IdempotencyService(),
-    lock: WALLET_LOCK,
-    idGenerator: new UuidGenerator(),
-    clock: new SystemClock(),
-  });
-
-  return new ConfirmTransactionUseCase(execution);
+  return new ConfirmTransactionUseCase(getTransferExecutionAdapter());
 }

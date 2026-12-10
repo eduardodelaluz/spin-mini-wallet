@@ -11,7 +11,7 @@ duplicados dentro del alcance del challenge.
 1. Validar la solicitud.
 2. Adquirir exclusión mutua por propietario.
 3. Recuperar el agregado financiero.
-4. Comprobar la idempotencia.
+4. Comprobar la idempotencia y verificar la reserva de navegador.
 5. Validar el saldo disponible.
 6. Verificar el destinatario.
 7. Resolver el escenario simulado.
@@ -57,8 +57,9 @@ El bloqueo no es distribuido.
 La versión del agregado no implementa
 compare-and-swap.
 
-No existe un registro durable de
-operaciones en curso.
+La fase 8.1 registra la reserva de confirmación en el agregado.
+La reserva sobrevive al reinicio normal con el mismo archivo y
+permanece hasta comprobar y reconocer el recibo.
 
 Una operación incierta requiere
 verificación adicional antes de repetirla.
